@@ -30,9 +30,10 @@ function functionalReport(results) {
     ['FMES override identification and restoration', 'PASS', 'UI, model, history, and XLSX tests verify explicit OVERRIDDEN text and preserved values.'],
     ['Cascading inactivation and selective reactivation', 'PASS', 'Model and actual impact-preview dialog tests pass.'],
     ['Local JSON persistence in native Edge', 'BLOCKED', 'Serialization, migration, authorized-write simulation, external conflict, and failure reporting pass; native permission flow remains blocked.'],
-    ['XLSX structural integrity and independent reader opening', 'PASS', 'ZIP/XML checks and independent openpyxl validation pass.'],
+    ['Two-sheet XLSX structural integrity and independent reader opening', 'PASS', 'Exactly two FMEA/FMES worksheets; ZIP/XML checks and independent openpyxl validation pass.'],
     ['Desktop Excel opening without repair warning', 'BLOCKED', 'Desktop Microsoft Excel is unavailable in the sandbox.'],
-    ['XLSX round-trip engineering-data preservation', 'PASS', 'Keys, relationships, custom values, memberships, full-precision Lambda, overrides, and history pass.'],
+    ['XLSX round-trip engineering-data preservation', 'PASS', 'Keys, relationships, custom values, memberships, full-precision Lambda, overrides, inactive records, and history pass.'],
+    ['Cell-level import review and controlled new-configuration merge', 'PASS', 'Exact source cells, Excel/local values, automatic merge with unchanged common data, and blocked merge on common edits pass in model and actual UI tests.'],
     ['Automated mandatory non-regression suites', 'PASS', `${results.counts.PASS || 0} automated checks pass with no failures.`],
     ['Complete ZIP runs directly in target Microsoft Edge', 'BLOCKED', 'ZIP content is inspected, but direct target Edge execution requires the manual acceptance checklist.']
   ];

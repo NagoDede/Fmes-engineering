@@ -1,130 +1,121 @@
-# XLSX Exchange Schema
 
 ## Controlled mapping principle
 
-The workbook is a visible, editable exchange format. It does not rely on an embedded JSON database as its authoritative representation. Each engineering collection has a dedicated worksheet with visible keys, engineering IDs, and fields.
+The current export contains exactly two worksheets: `FMEA` and `FMES`. It is a visible, editable exchange format, not an embedded JSON database. The main engineering tables are at the top of each sheet. Reference sections below them preserve hierarchies, relationships, definitions, inactive records, and history without requiring additional worksheets.
 
-Do not rename worksheets or column headers. Keep immutable key cells unchanged when editing existing records. Relationship columns accept an immutable key or a visible engineering ID; key resolution is attempted first, then ID/label resolution. A blank record key generates a new immutable key during import.
+The previous 16-worksheet format remains supported for import. New exports always use the compact two-sheet format.
 
-## Worksheets
+## `FMEA` worksheet
 
-### `ReadMe`
+### Analysis metadata
 
-Application/analysis context, working configuration, Lambda unit, FMES aggregation warning, and editing rules. It is documentation, not an import record source.
+The rows above the main table contain Analysis ID/key, name, description, revision, Lambda unit, working configuration, status, schema, timestamps, and next ID sequences. The schema identifier is `SafetyEngineeringCompact/1`.
 
-### `Analysis`
+### Main FMEA table
 
-Exactly one data row is required.
+There is one row per failure mode, including inactive failure modes. Common columns include:
 
-`AnalysisKey`, `AnalysisID`, `Name`, `Description`, `Revision`, `LambdaUnit`, `WorkingConfigurationKey`, `WorkingConfigurationID`, `Status`, `CreatedAt`, `ModifiedAt`, `NextFailureModeNumber`, `NextFmesNumber`, `SchemaVersion`
+- Failure Mode ID, title, cause, owning Equipment ID, attached Function IDs.
+- Local Effects, Local Detection, Lambda, and status.
+- Failure-mode custom parameters.
 
-### `Configurations`
+Each configuration has a labelled column group, for example `GEN — Next Higher Effects`, `GEN — Detection`, `GEN — End Effects`, `GEN — Severity`, and `GEN — Probability`. The group also contains its effect key, configuration key, status, timestamps, and configuration-effect custom values in technical columns.
 
-`ConfigurationKey`, `ConfigurationID`, `Name`, `Description`, `Status`, `CreatedAt`, `ModifiedAt`
+`Detection` is configuration-specific and distinct from `Local Detection`.
 
-### `Functions`
+### Reference sections
 
-`FunctionKey`, `FunctionID`, `Title`, `Description`, `ParentKey`, `ParentID`, `Status`, `CreatedAt`, `ModifiedAt`
+- `FUNCTIONS — REFERENCE`: all functions, parents, status, timestamps, and function custom values.
+- `EQUIPMENT — REFERENCE`: all equipment, parents, status, timestamps, and equipment custom values.
+- `FUNCTION EQUIPMENT LINKS — REFERENCE`: active and inactive function/equipment relationships.
+- `FAILURE MODE FUNCTION LINKS — REFERENCE`: active and inactive failure-mode/function relationships. The main table's Attached Function IDs/Keys cells control active memberships; the reference section preserves link keys and inactive history.
 
-### `Equipment`
+## `FMES` worksheet
 
-`EquipmentKey`, `EquipmentID`, `Title`, `Description`, `ParentKey`, `ParentID`, `Status`, `CreatedAt`, `ModifiedAt`
+### Main FMES table
 
-### `FunctionEquipmentLinks`
+There is one row per configuration-specific FMES. Columns include FMES ID, title, cause, Configuration ID, scope, contributing Failure Mode IDs, local and configuration effects, severity, probability, status, override data, and FMES custom values.
 
-`LinkKey`, `FunctionKey`, `FunctionID`, `EquipmentKey`, `EquipmentID`, `Status`, `CreatedAt`, `ModifiedAt`
+`Calculated Lambda (automatic)` and `Applied Lambda (automatic)` are derived reviewer columns. Import recalculates them from contributors and override inputs; edit contributors, Calculation Mode, Override Lambda, and Override Justification instead of typing over automatic values.
 
-### `FailureModes`
+`Calculation Mode` value `OVERRIDDEN` selects manual mode. Override Lambda and engineering justification are mandatory in that mode. Calculated, applied, override, mode, and justification values remain separate visible columns.
 
-`FailureModeKey`, `FailureModeID`, `Title`, `Cause`, `OwningEquipmentKey`, `OwningEquipmentID`, `LocalEffects`, `LocalDetection`, `Lambda`, `LambdaUnit`, `Status`, `CreatedAt`, `ModifiedAt`
+The main Contributing Failure Mode IDs/Keys cells control active memberships. The reference section below preserves membership keys and inactive memberships.
 
-Lambda is exported as full-precision scientific text and imported as a validated finite, non-negative number. `LambdaUnit` is analysis metadata repeated for reviewer context.
+### Reference sections
 
-### `FailureModeFunctions`
+- `CONFIGURATIONS — REFERENCE`: configuration keys, IDs, names, descriptions, status, and timestamps.
+- `CUSTOM PARAMETERS — REFERENCE`: definitions, types, scopes, defaults, mandatory flags, order, and options.
+- `SEVERITY SCALE — REFERENCE` and `PROBABILITY SCALE — REFERENCE`.
+- `FMES MEMBERSHIPS — REFERENCE`: active and inactive contributors with immutable membership keys.
+- `HISTORY — REFERENCE`: timestamp, record type/key/ID, operation, previous value, new value, and details.
 
-`LinkKey`, `FailureModeKey`, `FailureModeID`, `FunctionKey`, `FunctionID`, `Status`, `CreatedAt`, `ModifiedAt`
+Previous and new history values are JSON strings in their individual cells. They are audit values, not a replacement for the visible engineering tables.
 
-### `FailureEffects`
+## Technical columns and human editing
 
-`FailureEffectKey`, `FailureModeKey`, `FailureModeID`, `ConfigurationKey`, `ConfigurationID`, `NextHigherEffects`, `Detection`, `EndEffects`, `SeverityKey`, `Severity`, `ProbabilityKey`, `Probability`, `Status`, `CreatedAt`, `ModifiedAt`
+Technical key and timestamp columns are grouped and hidden by default. Engineering IDs and engineering text remain visible. Unhide the technical columns for audit or when adding records manually.
 
-There is at most one effect record per failure mode/configuration pair.
+For compact workbooks, a visible engineering ID or scale label takes precedence when both it and a technical key are populated. If the visible reference is blank, the technical key is used. A blank record key generates a new immutable key. This prevents an old hidden key from silently overriding a visible edit.
 
-### `FMES`
+Do not rename existing table or column headers. To rename an engineering record or configuration, edit its visible ID/name in the appropriate data row or reference section.
 
-`FMESKey`, `FMESID`, `Title`, `Cause`, `ConfigurationKey`, `ConfigurationID`, `ScopeType`, `ScopeKey`, `ScopeID`, `LocalEffects`, `LocalDetection`, `CalculatedLambda`, `AppliedLambda`, `CalculationMode`, `OverrideLambda`, `OverrideJustification`, `OverrideTimestamp`, `OverrideReference`, `OverrideAssumption`, `OverrideReviewer`, `OverrideRestoredAt`, `NextHigherEffects`, `Detection`, `EndEffects`, `SeverityKey`, `Severity`, `ProbabilityKey`, `Probability`, `Status`, `IsNewDraft`, `CreatedAt`, `ModifiedAt`
+Custom values use a visible value column followed by technical `Parameter Key`, `Value Key`, `Status`, `Created At`, and `Modified At` columns. Parameter keys preserve the definition link when a parameter is renamed. Relationship lists, multiselect values, and parameter options are exported as JSON arrays so delimiter characters in engineering IDs/options are preserved; pipe-separated input is also accepted.
 
-`CalculatedLambda` and `AppliedLambda` are reviewer outputs derived from memberships and mode. Import uses `CalculationMode`, `OverrideLambda`, justification, and timestamp to reconstruct the override state; it does not treat the calculated display column as an independent input. `CalculationMode` value `OVERRIDDEN` selects override mode. Justification is mandatory in that mode.
+## Adding a new configuration in Excel
 
-### `FMESMemberships`
+A new configuration can be introduced in any of these ways:
 
-`MembershipKey`, `FMESKey`, `FMESID`, `FailureModeKey`, `FailureModeID`, `Status`, `CreatedAt`, `ModifiedAt`
+1. Add a row to `CONFIGURATIONS — REFERENCE` with a new Configuration ID and a blank Configuration Key.
+2. Add an FMES row with a new Configuration ID and a blank Configuration Key.
+3. Duplicate an existing FMEA configuration column group, change the prefix to the new configuration ID, and clear the new group's `Configuration Key`, `Effect Key`, custom `Value Key`, and timestamp cells. A reference row is not required when the new group is detectable from its headers.
 
-### `CustomParameters`
+On import, the application first compares the common engineering data and all existing configurations. If only the new configuration and its own effects, FMES, memberships, custom values, and related history are new, those records are added automatically. Common records, existing configurations, and the local working configuration are not replaced. An `XLSXConfigurationsMerged` history entry records the operation.
 
-`ParameterKey`, `Name`, `DataType`, `Scope`, `DefaultValue`, `Mandatory`, `Status`, `DisplayOrder`, `Options`, `CreatedAt`, `ModifiedAt`
+If common data or an existing configuration also changed, automatic merge is blocked. No partial merge is committed.
 
-Supported data types: `text`, `multiline`, `number`, `boolean`, `date`, `dropdown`, `multiselect`. Supported scopes: `failureMode`, `configurationEffect`, `fmes`, `function`, `equipment`.
+## Difference review and conflict choices
 
-Options are pipe-separated, for example `Visual | Borescope | Test`. A JSON array is also accepted.
+An identical import reports no engineering difference and changes nothing. Otherwise, the review lists each changed record and field with:
 
-### `CustomParameterValues`
+- Worksheet and cell address, for example `FMEA!C12`.
+- Column/header name.
+- Current local database value.
+- Imported Excel value.
 
-`ParameterValueKey`, `ParameterKey`, `ParameterName`, `RecordType`, `RecordKey`, `RecordID`, `ConfigurationKey`, `ConfigurationID`, `Value`, `Status`, `CreatedAt`, `ModifiedAt`
+References are displayed as readable engineering IDs or labels rather than internal JSON. Added and removed records are identified explicitly. Technical creation/modification timestamps on engineering records do not independently trigger a difference. History entries are compared; only the import-generated `XLSXImport` audit marker and history belonging exclusively to newly added configurations are excluded from automatic-merge blocking.
 
-`RecordType` is `failureMode`, `failureEffect`, `fmes`, `function`, or `equipment`. Values are interpreted using the referenced parameter definition:
+The available explicit choices are:
 
-- Number: numeric or empty/null.
-- Boolean: `TRUE`/`FALSE`, `1`/`0`, `YES`/`NO`.
-- Date: `YYYY-MM-DD`.
-- Dropdown: one listed option.
-- Multiselect: JSON array or pipe-separated listed options.
-- Text/multiline: string content.
+- **Keep Local**: no change.
+- **Accept Imported**: replace the single conflicting local analysis after confirmation.
+- **Review Differences**: display the complete cell-level list.
+- **Import as Separate Analysis**: remap all immutable keys consistently, preserve engineering IDs/relationships, and assign a unique analysis ID suffix when required.
 
-### `SeverityScale`
+Multiple simultaneous local conflicts cannot be overwritten through Accept Imported; resolve them or import separately. Local data is never overwritten silently.
 
-`SeverityKey`, `Label`, `Level`, `Description`, `Status`
+Cell addresses are available for the compact two-sheet format. Legacy 16-sheet imports retain record/field-level review but do not have compact source-cell metadata.
 
-### `ProbabilityScale`
+## Status, numbers, and timestamps
 
-`ProbabilityKey`, `Label`, `Level`, `Description`, `Status`
-
-### `History`
-
-`HistoryKey`, `Timestamp`, `RecordType`, `RecordKey`, `RecordID`, `Operation`, `PreviousValue`, `NewValue`, `Details`
-
-Previous and new values are JSON values serialized in their individual cells. This does not replace the visible engineering worksheets; it only represents audit values.
-
-## Status and timestamps
-
-`Status` accepts `active` or `inactive`; blank status defaults to active for imported records. Timestamp cells use ISO-8601 text. Missing timestamps on newly added rows receive the import time. Existing exported timestamps are preserved.
+`Status` accepts `active` or `inactive`; blank status defaults to active. Lambda values use validated finite, non-negative numeric or scientific-notation input and are exported with full-precision exponential text. Missing timestamps on newly added rows receive the import time. Existing exported timestamps are preserved.
 
 ## Formatting
 
 Export applies:
 
-- Frozen top row (`A2` freeze pane).
-- AutoFilters on engineering worksheets.
-- Readable column widths.
-- Wrapped data cells and descriptions.
-- Bold, filled header row and increased header height.
-- Separate visible FMES calculated/applied/mode/override columns.
+- Frozen panes immediately below each main table header.
+- AutoFilter on the main FMEA and FMES tables.
+- Readable widths and wrapped cells.
+- Bold, filled title, main-header, and reference-header rows.
+- Grouped/hidden technical columns while keeping engineering IDs visible.
 
 ## Import validation
 
-The importer reconstructs the analysis, advances ID sequences beyond imported numeric identifiers, adds an `XLSXImport` history entry, and runs the same centralized validation as interactive editing. Missing worksheets, unresolved references, duplicate IDs, invalid Lambda values, invalid custom values, and unjustified overrides reject the import.
-
-## Conflict handling
-
-A matching analysis immutable key, case-insensitive engineering ID, or any shared immutable record key causes an explicit choice:
-
-- **Keep Local** — no change.
-- **Accept Imported** — replace the single conflicting local analysis after confirmation. Multiple simultaneous conflicts require separate import or prior resolution.
-- **Review Differences** — inspect metadata and record-level local/imported values.
-- **Import as Separate Analysis** — consistently remap all immutable keys and retain engineering record IDs/relationships. A duplicate analysis ID receives a unique `_2`, `_3`, … suffix recorded in history.
+The importer reconstructs and validates the complete analysis, advances ID sequences beyond imported identifiers, and runs centralized referential-integrity checks. Missing required tables, unresolved references, duplicate IDs/keys, invalid Lambda values, invalid custom values, invalid hierarchy parents, and unjustified overrides reject the import. Automatic configuration merge runs in the same atomic database transaction as other imports.
 
 ## Verification
 
-Automated tests cover workbook structure, XML well-formedness, frozen panes, filters, styles, full-precision Lambda, editable ID-based relationship resolution, round-trip keys/relationships/custom values/memberships/overrides/history, and demonstration artifacts. `tests/verify_xlsx.py` independently opens the workbook with `openpyxl` when available.
+Automated tests cover the two-sheet structure, XML well-formedness, frozen panes, filters, styles, hidden technical columns, full-precision Lambda, visible-ID relationship resolution, legacy import, multiple configurations, inactive records, every engineering collection, history, exact cell differences, automatic new-configuration merge, blocked merge on common edits, and configurations added only through new Excel columns. `tests/verify_xlsx.py` independently opens the workbook with `openpyxl` when available.
 
-Desktop Microsoft Excel repair-warning verification remains an interactive acceptance step; see `docs/acceptance-checklist.md` and the current non-regression report for its classification.
+Desktop Microsoft Excel repair-warning and visual checks remain interactive acceptance steps; see `docs/acceptance-checklist.md`.

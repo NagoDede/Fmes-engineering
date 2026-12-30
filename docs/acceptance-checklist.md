@@ -62,11 +62,16 @@ Complete this checklist in the target Microsoft Edge and Microsoft Excel environ
 ## XLSX exchange
 
 - [ ] Export the demonstration analysis and open the workbook in desktop Excel; record any repair warning.
-- [ ] Verify frozen headers, filters, widths, wrapped text, configurations, and visible engineering IDs.
+- [ ] Confirm the workbook contains exactly two worksheets, `FMEA` and `FMES`, with readable main tables and reference sections.
+- [ ] Verify frozen main headers, filters, widths, wrapped text, configuration groups, visible engineering IDs, and grouped/hidden technical columns.
 - [ ] Verify Calculated Lambda, Applied Lambda, Calculation Mode, and Override Justification are separately visible.
-- [ ] Edit visible worksheet values and reimport; verify controlled mapping and validation.
+- [ ] Edit visible worksheet values and reimport; verify controlled mapping, visible-ID priority, and validation.
 - [ ] Export → reimport and compare identifiers, relationships, custom parameters/values, memberships, overrides, and history.
+- [ ] Import an identical file and confirm that no data changes.
+- [ ] Add a new configuration without changing common data; confirm automatic merge of only that configuration and its own records.
+- [ ] Add a configuration and change a common value; confirm automatic merge is blocked and the review shows worksheet/cell, Excel value, and database value.
 - [ ] Import a conflicting analysis and exercise Keep Local, Accept Imported, Review Differences, and Import as Separate Analysis.
+- [ ] Import a legacy 16-sheet workbook and confirm backward compatibility and record/field-level review.
 - [ ] Confirm no local engineering data is overwritten without an explicit choice.
 
 ## Final integrity

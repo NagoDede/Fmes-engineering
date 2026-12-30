@@ -153,7 +153,7 @@
     }
   };
 
-  function buildWorkbook(analysis) {
+  function buildLegacyWorkbook(analysis) {
     const { XLSX } = dependencies();
     SE.Validation.validateAnalysis(analysis, null);
     const workbook = XLSX.utils.book_new();
@@ -188,6 +188,10 @@
     return workbook;
   }
 
+  function buildWorkbook(analysis) {
+    return SE.storage.ExcelCompactExport.buildWorkbook(analysis);
+  }
+
   function appendElements(xml, tagName, elements) {
     const expression = new RegExp(`(<${tagName} count=")(\\d+)(">)([\\s\\S]*?)(</${tagName}>)`);
     return xml.replace(expression, (match, start, count, end, content, close) => `${start}${Number(count) + elements.length}${end}${content}${elements.join('')}${close}`);
@@ -211,17 +215,25 @@
     return { xml, headerStyle, wrapStyle };
   }
 
-  function formatWorksheet(xml, styles) {
-    const pane = '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/>';
+  function formatWorksheet(xml, styles, layout) {
+    const headerRow = layout && Number.isInteger(layout.headerRow) ? layout.headerRow : 0;
+    const headerRows = new Set(layout && Array.isArray(layout.headerRows) ? layout.headerRows : [headerRow]);
+    const sectionTitleRows = new Set(layout && Array.isArray(layout.sectionTitleRows) ? layout.sectionTitleRows : []);
+    const topLeftRow = headerRow + 2;
+    const pane = `<pane ySplit="${headerRow + 1}" topLeftCell="A${topLeftRow}" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A${topLeftRow}" sqref="A${topLeftRow}"/>`;
     xml = xml.replace(/<sheetView\b[^>]*?(?:\/>|>)/g, (match) => match.endsWith('/>')
       ? match.replace(/\/>$/, `>${pane}</sheetView>`)
       : match.replace(/>$/, `>${pane}`));
     xml = xml.replace(/<c\b[^>]*\br="[A-Z]+\d+"[^>]*>/g, (cell) => {
       const rowNumber = Number(/\br="[A-Z]+(\d+)"/.exec(cell)[1]);
-      const style = rowNumber === 1 ? styles.headerStyle : styles.wrapStyle;
+      const style = rowNumber === 1 || headerRows.has(rowNumber - 1) || sectionTitleRows.has(rowNumber - 1) ? styles.headerStyle : styles.wrapStyle;
       return cell.replace(/\s+s="\d+"/g, '').replace(/>$/, ` s="${style}">`);
     });
-    xml = xml.replace(/<row\b[^>]*\br="1"[^>]*>/g, (row) => row.replace(/\s+(ht|customHeight)="[^"]*"/g, '').replace(/>$/, ' ht="30" customHeight="1">'));
+    xml = xml.replace(/<row\b[^>]*\br="\d+"[^>]*>/g, (row) => {
+      const rowNumber = Number(/\br="(\d+)"/.exec(row)[1]);
+      if (rowNumber !== 1 && !headerRows.has(rowNumber - 1) && !sectionTitleRows.has(rowNumber - 1)) return row;
+      return row.replace(/\s+(ht|customHeight)="[^"]*"/g, '').replace(/>$/, ' ht="30" customHeight="1">');
+    });
     return xml;
   }
 
@@ -236,7 +248,8 @@
       const path = `xl/worksheets/sheet${index + 1}.xml`;
       const file = zip.file(path);
       if (!file) throw new Error(`The generated XLSX package is missing ${path}.`);
-      zip.file(path, formatWorksheet(await file.async('string'), styles));
+      const worksheet = workbook.Sheets[workbook.SheetNames[index]];
+      zip.file(path, formatWorksheet(await file.async('string'), styles, worksheet ? worksheet['!compact'] : null));
     }
     return zip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   }
@@ -257,5 +270,5 @@
   }
 
   SE.storage = SE.storage || {};
-  SE.storage.ExcelExport = { definitions, buildWorkbook, exportArrayBuffer, exportAnalysis, formatPackage, formatWorksheet, styleSheet };
+  SE.storage.ExcelExport = { definitions, buildWorkbook, buildLegacyWorkbook, exportArrayBuffer, exportAnalysis, formatPackage, formatWorksheet, styleSheet };
 })(typeof window !== 'undefined' ? window : globalThis);

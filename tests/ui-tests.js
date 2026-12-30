@@ -488,4 +488,62 @@ module.exports = (test) => {
     assert.equal(window.document.querySelector('#failure-mode-editor [name="detection"]').value, 'QUAL detection');
     assert.equal(window.document.querySelector('#failure-mode-editor [name="endEffects"]').value, 'QUAL end effects');
   }));
+
+  test('Compact import review shows exact Excel cells beside local database values', () => withUi(async (window) => {
+    const SE = window.SE;
+    const analysis = seed(window);
+    const changed = SE.util.clone(analysis);
+    changed.failureModes[0].title = 'Title changed in Excel';
+    const workbook = SE.storage.ExcelExport.buildWorkbook(changed);
+    const data = window.XLSX.write(workbook, { type: 'array', bookType: 'xlsx' });
+    const imported = SE.storage.ExcelImport.importWorkbook(data);
+    SE.App.showImportConflict(imported, analysis);
+    const text = window.document.getElementById('app-dialog').textContent;
+    assert.match(text, /FMEA![A-Z]+[0-9]+/);
+    assert.match(text, /Database contains/);
+    assert.match(text, /Excel contains/);
+    assert.match(text, /Parent failure/);
+    assert.match(text, /Title changed in Excel/);
+    assert.equal(window.document.querySelectorAll('[data-import-choice]').length, 4);
+    await click(window, '[data-import-choice="review"]');
+    assert.equal(window.document.querySelectorAll('[data-import-choice]').length, 3);
+    assert.match(window.document.getElementById('app-dialog').textContent, /FMEA![A-Z]+[0-9]+/);
+  }));
+
+  test('Actual UI import automatically adds a new configuration only when common data is unchanged', () => withUi(async (window) => {
+    const SE = window.SE;
+    const analysis = seed(window);
+    const commonBefore = JSON.stringify(analysis.failureModes);
+    const changed = SE.util.clone(analysis);
+    SE.model.Configuration.duplicate(changed, changed.configurations[0].key, 'COPY');
+    const data = window.XLSX.write(SE.storage.ExcelExport.buildWorkbook(changed), { type: 'array', bookType: 'xlsx' });
+    SE.ui.Dialogs.chooseFile = async () => ({ name: 'compact.xlsx', arrayBuffer: async () => data });
+    const result = await SE.App.importXlsx();
+    assert.equal(result, true);
+    const current = SE.App.currentAnalysis();
+    assert.ok(current.configurations.some((configuration) => configuration.id === 'COPY'));
+    assert.equal(JSON.stringify(current.failureModes), commonBefore);
+    assert.match(window.document.getElementById('app-dialog').textContent, /verified unchanged/);
+    assert.equal(SE.services.Integrity.checkDatabase(SE.state.database).valid, true);
+  }));
+
+  test('Actual UI import prompts with cell differences and does not merge when common data changed', () => withUi(async (window) => {
+    const SE = window.SE;
+    const analysis = seed(window);
+    const before = JSON.stringify(SE.state.database);
+    const changed = SE.util.clone(analysis);
+    changed.failureModes[0].title = 'Common title changed in Excel';
+    SE.model.Configuration.duplicate(changed, changed.configurations[0].key, 'COPY');
+    const data = window.XLSX.write(SE.storage.ExcelExport.buildWorkbook(changed), { type: 'array', bookType: 'xlsx' });
+    SE.ui.Dialogs.chooseFile = async () => ({ name: 'compact-conflict.xlsx', arrayBuffer: async () => data });
+    await SE.App.importXlsx();
+    assert.equal(SE.App.currentAnalysis().configurations.some((configuration) => configuration.id === 'COPY'), false);
+    const text = window.document.getElementById('app-dialog').textContent;
+    assert.match(text, /Import differences/);
+    assert.match(text, /FMEA![A-Z]+[0-9]+/);
+    assert.match(text, /Common title changed in Excel/);
+    assert.equal(JSON.stringify(SE.state.database), before);
+    await click(window, '[data-import-choice="keepLocal"]');
+    assert.equal(JSON.stringify(SE.state.database), before);
+  }));
 };

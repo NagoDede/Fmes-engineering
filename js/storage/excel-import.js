@@ -104,9 +104,9 @@
     try { return JSON.parse(normalized); } catch (error) { return normalized; }
   }
 
-  function importWorkbook(data) {
+  function importLegacyWorkbook(input) {
     XLSX = dependencies();
-    const workbook = XLSX.read(data, { type: 'array', cellDates: false });
+    const workbook = input && input.Sheets ? input : XLSX.read(input, { type: 'array', cellDates: false });
     const analysisRows = sheetRows(workbook, 'Analysis');
     if (analysisRows.length !== 1) throw new Error('The Analysis worksheet must contain exactly one data row.');
     const analysisRow = analysisRows[0];
@@ -302,6 +302,13 @@
     return analysis;
   }
 
+  function importWorkbook(data) {
+    const reader = dependencies();
+    const workbook = data && data.Sheets ? data : reader.read(data, { type: 'array', cellDates: false });
+    if (workbook.Sheets.FMEA && workbook.Sheets.FMES && !workbook.Sheets.FailureModes) return SE.storage.ExcelCompactImport.importWorkbook(workbook);
+    return importLegacyWorkbook(workbook);
+  }
+
   async function importFile(file) {
     return importWorkbook(await file.arrayBuffer());
   }
@@ -344,5 +351,5 @@
   }
 
   SE.storage = SE.storage || {};
-  SE.storage.ExcelImport = { importWorkbook, importFile, remapAnalysisKeys, parseParameterValue, resolveKey };
+  SE.storage.ExcelImport = { importWorkbook, importLegacyWorkbook, importFile, remapAnalysisKeys, parseParameterValue, resolveKey };
 })(typeof window !== 'undefined' ? window : globalThis);

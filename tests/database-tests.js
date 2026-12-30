@@ -176,7 +176,7 @@ module.exports = (test) => {
     assert.ok(SE.state.persistence.error);
   });
 
-  test('Conflict review reports metadata and record-level differences', () => {
+  test('Conflict review reports metadata and field-level differences', () => {
     const local = richAnalysis();
     const imported = SE.util.clone(local);
     imported.name = 'Different';

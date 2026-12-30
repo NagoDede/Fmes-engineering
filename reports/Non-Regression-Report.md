@@ -1,8 +1,8 @@
 # Non-Regression Report
 
-Generated: 2026-12-30T14:01:30.821Z
+Generated: 2026-12-30T15:02:45.298Z
 
-Automated tests executed: 103. Results: **103 PASS**, **0 FAIL**, **3 BLOCKED**, **0 NOT TESTED**.
+Automated tests executed: 112. Results: **112 PASS**, **0 FAIL**, **3 BLOCKED**, **0 NOT TESTED**.
 
 No complete non-regression claim is made for blocked interactive checks.
 
@@ -69,19 +69,25 @@ No complete non-regression claim is made for blocked interactive checks.
 | database | Authorized local file write saves valid JSON and clears dirty status | **PASS** | Executed successfully |
 | database | External file modification is detected before overwrite | **PASS** | Executed successfully |
 | database | Write failures are reported and never marked as persisted | **PASS** | Executed successfully |
-| database | Conflict review reports metadata and record-level differences | **PASS** | Executed successfully |
+| database | Conflict review reports metadata and field-level differences | **PASS** | Executed successfully |
 | database | Separate import assigns a unique analysis ID and preserves a valid independent key graph | **PASS** | Executed successfully |
 | database | Record-key-only collisions are detected even when analysis ID and key differ | **PASS** | Executed successfully |
 | database | Database validation rejects duplicate immutable record keys across analyses | **PASS** | Executed successfully |
-| excel | Workbook contains human-readable controlled worksheets rather than an embedded database payload | **PASS** | Executed successfully |
-| excel | XLSX package is well-formed with frozen headers, filters, widths, and wrapped styling | **PASS** | Executed successfully |
-| excel | XLSX round-trip preserves immutable keys, relationships, parameters, FMES, overrides, and history | **PASS** | Executed successfully |
+| excel | Workbook contains exactly two human-readable controlled worksheets | **PASS** | Executed successfully |
+| excel | XLSX package is well-formed with frozen main headers, filters, widths, hidden technical columns, and wrapped styling | **PASS** | Executed successfully |
+| excel | Two-sheet round-trip preserves every collection, multiple configurations, inactive records, overrides, and history | **PASS** | Executed successfully |
 | excel | Lambda round-trip preserves full numeric precision | **PASS** | Executed successfully |
-| excel | Visible engineering IDs can resolve edited worksheet relationships when key cells are blank | **PASS** | Executed successfully |
-| excel | FMES export visibly separates calculated, applied, mode, and override justification | **PASS** | Executed successfully |
+| excel | Compact visible engineering IDs resolve edited relationships when technical key cells are blank | **PASS** | Executed successfully |
+| excel | Legacy 16-sheet workbooks remain importable with visible ID relationship resolution | **PASS** | Executed successfully |
+| excel | FMES export visibly separates automatic values, mode, and override justification | **PASS** | Executed successfully |
+| excel | Identical imports have no differences and edits report exact cells with Excel and database values | **PASS** | Executed successfully |
+| excel | A new configuration and its own records merge automatically when all common data is unchanged | **PASS** | Executed successfully |
+| excel | Common evolution blocks automatic configuration merge and leaves local data untouched | **PASS** | Executed successfully |
+| excel | Common history evolution also blocks automatic configuration merge | **PASS** | Executed successfully |
+| excel | A configuration added only through new Excel effect columns is detected and merged safely | **PASS** | Executed successfully |
 | excel | Imported workbook conflict is detected by immutable key or engineering ID | **PASS** | Executed successfully |
-| excel | Independent openpyxl reader validates workbook structure and formatting | **PASS** | Executed successfully |
-| excel | Demonstration JSON and XLSX artifacts are present and reimportable | **PASS** | Executed successfully |
+| excel | Independent openpyxl reader validates compact workbook structure and formatting | **PASS** | Executed successfully |
+| excel | Demonstration JSON and compact XLSX artifacts are present and reimportable | **PASS** | Executed successfully |
 | ui | Application branding, offline shell, and all primary toolbar buttons render | **PASS** | Executed successfully |
 | ui | New Analysis toolbar workflow creates defaults and an explorer entry | **PASS** | Executed successfully |
 | ui | Function, equipment, attachment, failure mode, FMES, override, and restore work through actual UI | **PASS** | Executed successfully |
@@ -101,6 +107,9 @@ No complete non-regression claim is made for blocked interactive checks.
 | ui | Association commits preserve metadata drafts and metadata saves never change links implicitly | **PASS** | Executed successfully |
 | ui | Failure modes can be created per equipment, logically removed, filtered, and reactivated | **PASS** | Executed successfully |
 | ui | A newly created configuration accepts complete effects and custom effect values | **PASS** | Executed successfully |
+| ui | Compact import review shows exact Excel cells beside local database values | **PASS** | Executed successfully |
+| ui | Actual UI import automatically adds a new configuration only when common data is unchanged | **PASS** | Executed successfully |
+| ui | Actual UI import prompts with cell differences and does not merge when common data changed | **PASS** | Executed successfully |
 | regression | Regression — Analysis: create, open multiple, switch, save, and reopen | **PASS** | Executed successfully |
 | regression | Regression — Functions: create, subfunction, move, attach, remove, inactivate, reactivate | **PASS** | Executed successfully |
 | regression | Regression — Equipment: create, sub-equipment, move, attach, failure modes, inactivate | **PASS** | Executed successfully |

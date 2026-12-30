@@ -1,8 +1,8 @@
 # Functional Verification Report
 
-Generated: 2026-12-30T14:01:48.604Z
+Generated: 2026-12-30T15:02:55.397Z
 
-Automated result summary: **103 PASS**, **0 FAIL**, **3 BLOCKED**, **0 NOT TESTED**.
+Automated result summary: **112 PASS**, **0 FAIL**, **3 BLOCKED**, **0 NOT TESTED**.
 
 **Formal acceptance status: BLOCKED pending target Microsoft Edge, desktop Excel, and interactive file-permission checks. This delivery is not represented as formally accepted.**
 
@@ -23,10 +23,11 @@ Automated engineering, UI, persistence-simulation, and independent XLSX checks p
 | FMES override identification and restoration | **PASS** | UI, model, history, and XLSX tests verify explicit OVERRIDDEN text and preserved values. |
 | Cascading inactivation and selective reactivation | **PASS** | Model and actual impact-preview dialog tests pass. |
 | Local JSON persistence in native Edge | **BLOCKED** | Serialization, migration, authorized-write simulation, external conflict, and failure reporting pass; native permission flow remains blocked. |
-| XLSX structural integrity and independent reader opening | **PASS** | ZIP/XML checks and independent openpyxl validation pass. |
+| Two-sheet XLSX structural integrity and independent reader opening | **PASS** | Exactly two FMEA/FMES worksheets; ZIP/XML checks and independent openpyxl validation pass. |
 | Desktop Excel opening without repair warning | **BLOCKED** | Desktop Microsoft Excel is unavailable in the sandbox. |
-| XLSX round-trip engineering-data preservation | **PASS** | Keys, relationships, custom values, memberships, full-precision Lambda, overrides, and history pass. |
-| Automated mandatory non-regression suites | **PASS** | 103 automated checks pass with no failures. |
+| XLSX round-trip engineering-data preservation | **PASS** | Keys, relationships, custom values, memberships, full-precision Lambda, overrides, inactive records, and history pass. |
+| Cell-level import review and controlled new-configuration merge | **PASS** | Exact source cells, Excel/local values, automatic merge with unchanged common data, and blocked merge on common edits pass in model and actual UI tests. |
+| Automated mandatory non-regression suites | **PASS** | 112 automated checks pass with no failures. |
 | Complete ZIP runs directly in target Microsoft Edge | **BLOCKED** | ZIP content is inspected, but direct target Edge execution requires the manual acceptance checklist. |
 
 ## Test suite inventory
@@ -38,8 +39,8 @@ Automated engineering, UI, persistence-simulation, and independent XLSX checks p
 | fmea | 12 |
 | fmes | 15 |
 | database | 16 |
-| excel | 9 |
-| ui | 19 |
+| excel | 15 |
+| ui | 22 |
 | regression | 10 |
 
 See `reports/Non-Regression-Report.md` for every individual result and `docs/known-limitations.md` for residual risks.
