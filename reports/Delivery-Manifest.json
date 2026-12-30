@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-30T11:23:11.176Z",
+  "generatedAt": "2026-12-30T13:35:24.780Z",
   "filename": "Safety_Engineering.zip",
-  "sizeBytes": 544365,
-  "sha256": "a2742a6aac16e9e298d08c63170797a5ecabd6c4f6c85c31bf74572ed1b1f243",
+  "sizeBytes": 546463,
+  "sha256": "1902135d43318d9bba095cbfb6afac384c8d18bcf85061b578c4999094ff4e5b",
   "fileCount": 77,
   "testCounts": {
-    "PASS": 98,
+    "PASS": 101,
     "BLOCKED": 3
   },
   "formalAcceptance": "BLOCKED pending target interactive checks"
