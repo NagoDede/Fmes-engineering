@@ -56,27 +56,24 @@
       { key: 'id', label: 'Equipment ID', required: true },
       { key: 'title', label: 'Title', required: true },
       { key: 'parentKey', label: 'Parent equipment', type: 'select', options: parentOptions },
-      { key: 'functionKeys', label: 'Attached functions', type: 'multiselect', options: SE.ui.EditorCommon.recordOptions(analysis.functions, true), wide: true },
       { key: 'description', label: 'Description', type: 'textarea', wide: true },
       ...custom
     ];
-    const values = { ...equipment, parentKey: equipment.parentKey || '', functionKeys: attachedFunctions.map((item) => item.key) };
+    const availableFunctions = analysis.functions.filter((item) => item.status === 'active' && !attachedFunctions.some((attached) => attached.key === item.key));
+    const values = { ...equipment, parentKey: equipment.parentKey || '' };
     const children = SE.services.Hierarchy.children(analysis.equipment, equipment.key, true);
-    container.innerHTML = `<form id="equipment-editor" class="editor-panel"><h3>Equipment ${SE.util.escapeHtml(equipment.id)} ${SE.ui.EditorCommon.statusBadge(equipment.status)}</h3><div class="editor-grid">${SE.ui.Dialogs.renderFields(fields, values)}</div><div class="editor-actions"><button type="submit" class="button primary">Save Equipment</button>${equipment.status === 'active' ? `<button type="button" class="button" data-action="add-subequipment" data-key="${equipment.key}">Add Sub-equipment</button><button type="button" class="button" data-action="new-failure-mode" data-key="${equipment.key}">Add Failure Mode</button><button type="button" class="button danger" data-action="inactivate" data-record-type="equipment" data-key="${equipment.key}">Inactivate</button>` : `<button type="button" class="button" data-action="reactivate" data-record-type="equipment" data-key="${equipment.key}">Reactivate Selectively</button>`}<button type="button" class="button" data-action="history" data-record-type="equipment" data-key="${equipment.key}">Review History</button></div></form><div class="record-references editor-panel">${SE.ui.EditorCommon.referenceHtml('Attached Functions', attachedFunctions, 'functionRecord')}${SE.ui.EditorCommon.referenceHtml('Sub-equipment', children, 'equipmentRecord')}</div><div class="table-section"><h3>Equipment FMEA — Working Configuration</h3><label><input id="include-subequipment" type="checkbox"${SE.state.ui.fmeaIncludeSubEquipment ? ' checked' : ''}> Include sub-equipment</label><div id="equipment-fmea-table"></div></div>`;
+    const association = SE.ui.EditorCommon.associationPanel({ title: 'Attached Functions', records: attachedFunctions, available: availableFunctions, recordType: 'functionRecord', recordLabel: 'function', selectId: 'equipment-function-select', addId: 'equipment-function-add', addLabel: 'Add Function Association', emptyText: 'No function is associated with this equipment.' });
+    container.innerHTML = `<form id="equipment-editor" class="editor-panel"><h3>Equipment ${SE.util.escapeHtml(equipment.id)} ${SE.ui.EditorCommon.statusBadge(equipment.status)}</h3><div class="editor-grid">${SE.ui.Dialogs.renderFields(fields, values)}</div><div class="editor-actions"><button type="submit" class="button primary">Save Equipment</button>${equipment.status === 'active' ? `<button type="button" class="button" data-action="add-subequipment" data-key="${equipment.key}">Add Sub-equipment</button><button type="button" class="button" data-action="new-failure-mode" data-key="${equipment.key}">Add Failure Mode</button><button type="button" class="button danger" data-action="inactivate" data-record-type="equipment" data-key="${equipment.key}">Inactivate</button>` : `<button type="button" class="button" data-action="reactivate" data-record-type="equipment" data-key="${equipment.key}">Reactivate Selectively</button>`}<button type="button" class="button" data-action="history" data-record-type="equipment" data-key="${equipment.key}">Review History</button></div></form><div class="record-references editor-panel">${association}${SE.ui.EditorCommon.referenceHtml('Sub-equipment', children, 'equipmentRecord')}</div><div class="table-section"><h3>Equipment FMEA — Working Configuration</h3><label><input id="include-subequipment" type="checkbox"${SE.state.ui.fmeaIncludeSubEquipment ? ' checked' : ''}> Include sub-equipment</label><div id="equipment-fmea-table"></div></div>`;
     container.querySelector('#equipment-editor').addEventListener('submit', (event) => {
       event.preventDefault();
       const form = event.currentTarget;
       const formValues = SE.ui.Dialogs.readValues(form, fields);
-      app.commit(analysis.key, 'UpdateEquipment', (draft) => {
-        const result = SE.model.Equipment.update(draft, equipment.key, { ...formValues, customValues: SE.ui.Dialogs.customValues(custom, formValues) });
-        draft.functions.forEach((fn) => {
-          const attached = draft.functionEquipmentLinks.some((link) => link.functionKey === fn.key && link.equipmentKey === equipment.key && link.status === 'active');
-          const selected = formValues.functionKeys.includes(fn.key);
-          if (selected && !attached) SE.model.Relationships.attachFunctionEquipment(draft, fn.key, equipment.key);
-          if (!selected && attached) SE.model.Relationships.detachFunctionEquipment(draft, fn.key, equipment.key);
-        });
-        return result;
-      }, null, { clearDraftForm: form });
+      app.commit(analysis.key, 'UpdateEquipment', (draft) => SE.model.Equipment.update(draft, equipment.key, { ...formValues, customValues: SE.ui.Dialogs.customValues(custom, formValues) }), null, { clearDraftForm: form });
+    });
+    SE.ui.EditorCommon.bindAssociationControls(container, {
+      selectId: 'equipment-function-select', addId: 'equipment-function-add', recordLabel: 'function',
+      onAdd: (functionKey) => app.commit(analysis.key, 'AttachFunctionToEquipment', (draft) => SE.model.Relationships.attachFunctionEquipment(draft, functionKey, equipment.key)),
+      onRemove: (functionKey) => app.commit(analysis.key, 'RemoveFunctionFromEquipment', (draft) => SE.model.Relationships.detachFunctionEquipment(draft, functionKey, equipment.key))
     });
     const include = container.querySelector('#include-subequipment');
     include.addEventListener('change', () => {

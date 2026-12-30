@@ -69,5 +69,30 @@
     return `<div><strong>${SE.util.escapeHtml(title)}</strong>${records.length ? `<ul>${records.map((record) => `<li><button type="button" class="link-button" data-action="select-record" data-record-type="${type}" data-key="${record.key}">${SE.util.escapeHtml(record.id)} — ${SE.util.escapeHtml(record.title || record.name || '')}</button></li>`).join('')}</ul>` : '<p class="muted small">None</p>'}</div>`;
   }
 
-  SE.ui.EditorCommon = { scaleOptions, recordOptions, withBlank, statusBadge, historyHtml, showHistory, inactivate, reactivate, referenceHtml };
+  function associationPanel(options) {
+    const available = options.available.map((record) => `<option value="${SE.util.escapeHtml(record.key)}">${SE.util.escapeHtml(record.id)} — ${SE.util.escapeHtml(record.title || record.name || '')}</option>`).join('');
+    const records = options.records.length ? options.records.map((record) => `<li><span><button type="button" class="link-button" data-action="select-record" data-record-type="${options.recordType}" data-key="${SE.util.escapeHtml(record.key)}">${SE.util.escapeHtml(record.id)} — ${SE.util.escapeHtml(record.title || record.name || '')}</button> ${statusBadge(record.status)}</span><button type="button" class="button danger" data-association-remove="${SE.util.escapeHtml(record.key)}" aria-label="Remove ${SE.util.escapeHtml(record.id)} association">Remove</button></li>`).join('') : `<li class="association-empty">${SE.util.escapeHtml(options.emptyText || 'No active associations.')}</li>`;
+    return `<section class="association-manager"><strong>${SE.util.escapeHtml(options.title)}</strong><p class="form-help">Only records in the association list are linked. New records have no default associations; the available list does not create links.</p><ul class="association-list">${records}</ul><div class="association-add"><label for="${options.selectId}">Available ${SE.util.escapeHtml(options.recordLabel)} (not associated)</label><div><select id="${options.selectId}"${options.available.length ? '' : ' disabled'}><option value="">— Select ${SE.util.escapeHtml(options.recordLabel)} —</option>${available}</select><button type="button" id="${options.addId}" class="button primary"${options.available.length ? '' : ' disabled'}>${SE.util.escapeHtml(options.addLabel)}</button></div></div></section>`;
+  }
+
+  function bindAssociationControls(container, options) {
+    const select = container.querySelector(`#${options.selectId}`);
+    const add = container.querySelector(`#${options.addId}`);
+    if (add) add.addEventListener('click', () => {
+      if (!select.value) {
+        SE.ui.Dialogs.showMessage('Association required', `Select ${SE.util.escapeHtml(options.recordLabel)} before adding an association.`);
+        return;
+      }
+      add.disabled = true;
+      const result = options.onAdd(select.value);
+      if (result === false) add.disabled = false;
+    });
+    container.querySelectorAll('[data-association-remove]').forEach((button) => button.addEventListener('click', () => {
+      button.disabled = true;
+      const result = options.onRemove(button.dataset.associationRemove);
+      if (result === false) button.disabled = false;
+    }));
+  }
+
+  SE.ui.EditorCommon = { scaleOptions, recordOptions, withBlank, statusBadge, historyHtml, showHistory, inactivate, reactivate, referenceHtml, associationPanel, bindAssociationControls };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -56,18 +56,24 @@
       { key: 'id', label: 'Function ID', required: true },
       { key: 'title', label: 'Title', required: true },
       { key: 'parentKey', label: 'Parent function', type: 'select', options: parentOptions },
-      { key: 'equipmentKeys', label: 'Attached equipment', type: 'multiselect', options: SE.ui.EditorCommon.recordOptions(analysis.equipment, true), wide: true },
       { key: 'description', label: 'Description', type: 'textarea', wide: true },
       ...custom
     ];
-    const values = { ...fn, parentKey: fn.parentKey || '', equipmentKeys: attachedEquipment.map((item) => item.key) };
+    const availableEquipment = analysis.equipment.filter((item) => item.status === 'active' && !attachedEquipment.some((attached) => attached.key === item.key));
+    const values = { ...fn, parentKey: fn.parentKey || '' };
     const children = SE.services.Hierarchy.children(analysis.functions, fn.key, true);
-    container.innerHTML = `<form id="function-editor" class="editor-panel"><h3>Function ${SE.util.escapeHtml(fn.id)} ${SE.ui.EditorCommon.statusBadge(fn.status)}</h3><div class="editor-grid">${SE.ui.Dialogs.renderFields(fields, values)}</div><div class="editor-actions"><button type="submit" class="button primary">Save Function</button>${fn.status === 'active' ? `<button type="button" class="button" data-action="add-subfunction" data-key="${fn.key}">Add Subfunction</button><button type="button" class="button danger" data-action="inactivate" data-record-type="function" data-key="${fn.key}">Inactivate</button>` : `<button type="button" class="button" data-action="reactivate" data-record-type="function" data-key="${fn.key}">Reactivate Selectively</button>`}<button type="button" class="button" data-action="history" data-record-type="function" data-key="${fn.key}">Review History</button></div></form><div class="record-references editor-panel">${SE.ui.EditorCommon.referenceHtml('Attached Equipment', attachedEquipment, 'equipmentRecord')}${SE.ui.EditorCommon.referenceHtml('Subfunctions', children, 'functionRecord')}</div>`;
+    const association = SE.ui.EditorCommon.associationPanel({ title: 'Attached Equipment', records: attachedEquipment, available: availableEquipment, recordType: 'equipmentRecord', recordLabel: 'equipment', selectId: 'function-equipment-select', addId: 'function-equipment-add', addLabel: 'Add Equipment Association', emptyText: 'No equipment is associated with this function.' });
+    container.innerHTML = `<form id="function-editor" class="editor-panel"><h3>Function ${SE.util.escapeHtml(fn.id)} ${SE.ui.EditorCommon.statusBadge(fn.status)}</h3><div class="editor-grid">${SE.ui.Dialogs.renderFields(fields, values)}</div><div class="editor-actions"><button type="submit" class="button primary">Save Function</button>${fn.status === 'active' ? `<button type="button" class="button" data-action="add-subfunction" data-key="${fn.key}">Add Subfunction</button><button type="button" class="button danger" data-action="inactivate" data-record-type="function" data-key="${fn.key}">Inactivate</button>` : `<button type="button" class="button" data-action="reactivate" data-record-type="function" data-key="${fn.key}">Reactivate Selectively</button>`}<button type="button" class="button" data-action="history" data-record-type="function" data-key="${fn.key}">Review History</button></div></form><div class="record-references editor-panel">${association}${SE.ui.EditorCommon.referenceHtml('Subfunctions', children, 'functionRecord')}</div>`;
     container.querySelector('#function-editor').addEventListener('submit', (event) => {
       event.preventDefault();
       const form = event.currentTarget;
       const formValues = SE.ui.Dialogs.readValues(form, fields);
       app.commit(analysis.key, 'UpdateFunction', (draft) => SE.model.Functions.update(draft, fn.key, { ...formValues, customValues: SE.ui.Dialogs.customValues(custom, formValues) }), null, { clearDraftForm: form });
+    });
+    SE.ui.EditorCommon.bindAssociationControls(container, {
+      selectId: 'function-equipment-select', addId: 'function-equipment-add', recordLabel: 'equipment',
+      onAdd: (equipmentKey) => app.commit(analysis.key, 'AttachEquipmentToFunction', (draft) => SE.model.Relationships.attachFunctionEquipment(draft, fn.key, equipmentKey)),
+      onRemove: (equipmentKey) => app.commit(analysis.key, 'RemoveEquipmentFromFunction', (draft) => SE.model.Relationships.detachFunctionEquipment(draft, fn.key, equipmentKey))
     });
   }
 
