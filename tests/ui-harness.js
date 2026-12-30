@@ -52,4 +52,13 @@ async function click(window, selector) {
   await new Promise((resolve) => setTimeout(resolve, 20));
 }
 
-module.exports = { createUi, setControl, submit, click };
+async function waitFor(window, predicate, timeoutMs) {
+  const timeout = timeoutMs || 2000;
+  const started = Date.now();
+  while (!predicate()) {
+    if (Date.now() - started > timeout) throw new Error('Timed out waiting for the UI condition.');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+}
+
+module.exports = { createUi, setControl, submit, click, waitFor };

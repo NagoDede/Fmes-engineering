@@ -1,8 +1,8 @@
 # Non-Regression Report
 
-Generated: 2026-12-30T13:34:45.877Z
+Generated: 2026-12-30T14:01:30.821Z
 
-Automated tests executed: 101. Results: **101 PASS**, **0 FAIL**, **3 BLOCKED**, **0 NOT TESTED**.
+Automated tests executed: 103. Results: **103 PASS**, **0 FAIL**, **3 BLOCKED**, **0 NOT TESTED**.
 
 No complete non-regression claim is made for blocked interactive checks.
 
@@ -99,6 +99,8 @@ No complete non-regression claim is made for blocked interactive checks.
 | ui | New equipment has no default function associations and explicit add/remove works | **PASS** | Executed successfully |
 | ui | Function-side association add/remove stays bidirectional and starts empty for new functions | **PASS** | Executed successfully |
 | ui | Association commits preserve metadata drafts and metadata saves never change links implicitly | **PASS** | Executed successfully |
+| ui | Failure modes can be created per equipment, logically removed, filtered, and reactivated | **PASS** | Executed successfully |
+| ui | A newly created configuration accepts complete effects and custom effect values | **PASS** | Executed successfully |
 | regression | Regression — Analysis: create, open multiple, switch, save, and reopen | **PASS** | Executed successfully |
 | regression | Regression — Functions: create, subfunction, move, attach, remove, inactivate, reactivate | **PASS** | Executed successfully |
 | regression | Regression — Equipment: create, sub-equipment, move, attach, failure modes, inactivate | **PASS** | Executed successfully |

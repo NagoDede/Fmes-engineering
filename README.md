@@ -61,7 +61,7 @@ npm run generate:examples
 npm run build:zip
 ```
 
-The test runner executes model, hierarchy, FMEA, FMES, database, Excel, UI, and specification-level regression suites. It writes machine-readable and Markdown reports under `reports/`. The current delivery has 101 passing automated checks. Microsoft Edge interaction, desktop Excel opening, and interactive file-permission prompts are explicitly classified **BLOCKED** in this Linux sandbox; they are not claimed as verified. Independent XLSX validation with `openpyxl` is executed when available.
+The test runner executes model, hierarchy, FMEA, FMES, database, Excel, UI, and specification-level regression suites. It writes machine-readable and Markdown reports under `reports/`. The current delivery has 103 passing automated checks. Microsoft Edge interaction, desktop Excel opening, and interactive file-permission prompts are explicitly classified **BLOCKED** in this Linux sandbox; they are not claimed as verified. Independent XLSX validation with `openpyxl` is executed when available.
 
 ## Source layout
 

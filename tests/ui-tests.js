@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { createUi, setControl, submit, click } = require('./ui-harness');
+const { createUi, setControl, submit, click, waitFor } = require('./ui-harness');
 
 async function withUi(fn) {
   const dom = await createUi();
@@ -30,6 +30,25 @@ function seed(window) {
   SE.App.explorer.expandAnalysis(key);
   SE.App.renderAll();
   return SE.State.getAnalysis(key);
+}
+
+async function createSingleFailureMode(window) {
+  const SE = window.SE;
+  await click(window, '#new-analysis');
+  setControl(window, 'id', 'VERIFY-001'); setControl(window, 'name', 'Verification'); setControl(window, 'revision', 'A');
+  await submit(window, '#dialog-form');
+  await waitFor(window, () => SE.state.database.analyses.length === 1);
+  await click(window, '#add-equipment');
+  setControl(window, 'id', 'EQ-001'); setControl(window, 'title', 'Equipment 1');
+  await submit(window, '#dialog-form');
+  await waitFor(window, () => SE.App.currentAnalysis().equipment.length === 1);
+  await click(window, '[data-action="new-failure-mode"]');
+  setControl(window, 'title', 'Failure 1'); setControl(window, 'lambda', '1.0E-6');
+  await submit(window, '#dialog-form');
+  await waitFor(window, () => SE.App.currentAnalysis().failureModes.length === 1);
+  const analysis = SE.App.currentAnalysis();
+  assert.equal(window.document.querySelectorAll('#individual-fmea-table tbody tr[data-record-key]').length, 1);
+  return { analysis, equipment: analysis.equipment[0], failureMode: analysis.failureModes[0] };
 }
 
 module.exports = (test) => {
@@ -367,5 +386,106 @@ module.exports = (test) => {
     current = SE.State.getAnalysis(analysis.key);
     assert.equal(SE.model.Relationships.functionsForEquipment(current, equipment.key).length, 1);
     assert.equal(SE.model.Relationships.functionsForEquipment(current, equipment.key)[0].key, secondFunction.key);
+  }));
+
+  test('Failure modes can be created per equipment, logically removed, filtered, and reactivated', () => withUi(async (window) => {
+    const SE = window.SE;
+    const { analysis, equipment: firstEquipment, failureMode: first } = await createSingleFailureMode(window);
+    await click(window, '#add-equipment');
+    setControl(window, 'id', 'EQ-002'); setControl(window, 'title', 'Equipment 2');
+    await submit(window, '#dialog-form');
+    await waitFor(window, () => SE.App.currentAnalysis().equipment.length === 2);
+    let current = SE.App.currentAnalysis();
+    const secondEquipment = current.equipment[1];
+    SE.App.select({ type: 'equipmentRecord', key: secondEquipment.key, analysisKey: analysis.key });
+    await click(window, '[data-action="new-failure-mode"]');
+    setControl(window, 'title', 'Failure 2'); setControl(window, 'lambda', '2.0E-6');
+    await submit(window, '#dialog-form');
+    await waitFor(window, () => SE.App.currentAnalysis().failureModes.length === 2);
+    current = SE.App.currentAnalysis();
+    const second = current.failureModes[1];
+    assert.equal(first.equipmentKey, firstEquipment.key);
+    assert.equal(second.equipmentKey, secondEquipment.key);
+    assert.equal(first.id, 'FM-0001');
+    assert.equal(second.id, 'FM-0002');
+    SE.App.select({ type: 'equipmentRecord', key: firstEquipment.key, analysisKey: analysis.key });
+    assert.equal(window.document.querySelectorAll('#equipment-fmea-table tbody tr[data-record-key]').length, 1);
+    assert.equal(window.document.querySelector('#equipment-fmea-table tbody tr[data-record-key]').dataset.recordKey, first.key);
+    SE.App.select({ type: 'equipmentRecord', key: secondEquipment.key, analysisKey: analysis.key });
+    assert.equal(window.document.querySelectorAll('#equipment-fmea-table tbody tr[data-record-key]').length, 1);
+    assert.equal(window.document.querySelector('#equipment-fmea-table tbody tr[data-record-key]').dataset.recordKey, second.key);
+    SE.App.select({ type: 'failureModeRecord', key: first.key, analysisKey: analysis.key });
+    await click(window, '[data-action="inactivate"][data-record-type="failureMode"]');
+    await click(window, '[data-confirm-ok]');
+    await waitFor(window, () => SE.App.currentAnalysis().failureModes[0].status === 'inactive');
+    SE.App.select({ type: 'allFmea', key: 'all-fmea', analysisKey: analysis.key });
+    assert.equal(window.document.querySelectorAll('#all-fmea-table tbody tr[data-record-key]').length, 1);
+    assert.equal(window.document.querySelector('#all-fmea-table tbody tr[data-record-key]').dataset.recordKey, second.key);
+    SE.App.select({ type: 'inactiveList', key: 'inactive-records', analysisKey: analysis.key });
+    assert.match(window.document.getElementById('workspace-content').textContent, new RegExp(first.id));
+    SE.App.select({ type: 'failureModeRecord', key: first.key, analysisKey: analysis.key });
+    await click(window, '[data-action="reactivate"][data-record-type="failureMode"]');
+    await submit(window, '#dialog-form');
+    await waitFor(window, () => SE.App.currentAnalysis().failureModes[0].status === 'active');
+    assert.match(window.document.getElementById('integrity-status').textContent, /PASS/);
+  }));
+
+  test('A newly created configuration accepts complete effects and custom effect values', () => withUi(async (window) => {
+    const SE = window.SE;
+    const { analysis, failureMode } = await createSingleFailureMode(window);
+    await click(window, '#manage-parameters');
+    const parameterForm = window.document.querySelector('[data-parameter-form="configurationEffect"]');
+    parameterForm.querySelector('[name="name"]').value = 'Effect Evidence';
+    parameterForm.querySelector('[name="defaultValue"]').value = '';
+    await submit(window, '[data-parameter-form="configurationEffect"]');
+    await waitFor(window, () => SE.App.currentAnalysis().customParameters.some((parameter) => parameter.scope === 'configurationEffect'));
+    let current = SE.App.currentAnalysis();
+    const parameter = current.customParameters.find((item) => item.scope === 'configurationEffect');
+    SE.ui.Dialogs.close();
+    await click(window, '#manage-configurations');
+    const createForm = window.document.querySelector('#configuration-create-form');
+    createForm.querySelector('[name="name"]').value = 'QUAL';
+    createForm.querySelector('[name="description"]').value = 'Qualification effects';
+    await submit(window, '#configuration-create-form');
+    await waitFor(window, () => SE.App.currentAnalysis().configurations.some((configuration) => configuration.id === 'QUAL'));
+    current = SE.App.currentAnalysis();
+    const qual = current.configurations.find((configuration) => configuration.id === 'QUAL');
+    await click(window, `[data-config-action="select"][data-key="${qual.key}"]`);
+    await waitFor(window, () => SE.App.currentAnalysis().workingConfigurationKey === qual.key);
+    SE.ui.Dialogs.close();
+    current = SE.App.currentAnalysis();
+    SE.App.select({ type: 'failureModeRecord', key: failureMode.key, analysisKey: analysis.key });
+    setControl(window, 'nextHigherEffects', 'QUAL higher effects');
+    setControl(window, 'detection', 'QUAL detection');
+    setControl(window, 'endEffects', 'QUAL end effects');
+    setControl(window, 'severityKey', current.severityScale[2].key);
+    setControl(window, 'probabilityKey', current.probabilityScale[1].key);
+    setControl(window, `custom:${parameter.key}`, 'QUAL-EVIDENCE-001');
+    await submit(window, '#failure-mode-editor');
+    await waitFor(window, () => {
+      const effect = SE.model.FailureEffects.get(SE.App.currentAnalysis(), failureMode.key, qual.key);
+      return effect && effect.nextHigherEffects === 'QUAL higher effects';
+    });
+    current = SE.App.currentAnalysis();
+    const effect = SE.model.FailureEffects.get(current, failureMode.key, qual.key);
+    assert.equal(effect.detection, 'QUAL detection');
+    assert.equal(effect.endEffects, 'QUAL end effects');
+    assert.equal(effect.severityKey, current.severityScale[2].key);
+    assert.equal(effect.probabilityKey, current.probabilityScale[1].key);
+    assert.equal(SE.model.Parameters.getValue(current, parameter.key, 'failureEffect', effect.key, qual.key), 'QUAL-EVIDENCE-001');
+    const gen = current.configurations.find((configuration) => configuration.id === 'GEN');
+    let selector = window.document.getElementById('working-configuration');
+    selector.value = gen.key;
+    selector.dispatchEvent(new window.Event('change', { bubbles: true }));
+    await waitFor(window, () => SE.App.currentAnalysis().workingConfigurationKey === gen.key);
+    current = SE.App.currentAnalysis();
+    assert.equal(SE.model.FailureEffects.get(current, failureMode.key, gen.key), null);
+    selector = window.document.getElementById('working-configuration');
+    selector.value = qual.key;
+    selector.dispatchEvent(new window.Event('change', { bubbles: true }));
+    await waitFor(window, () => SE.App.currentAnalysis().workingConfigurationKey === qual.key);
+    assert.equal(window.document.querySelector('#failure-mode-editor [name="nextHigherEffects"]').value, 'QUAL higher effects');
+    assert.equal(window.document.querySelector('#failure-mode-editor [name="detection"]').value, 'QUAL detection');
+    assert.equal(window.document.querySelector('#failure-mode-editor [name="endEffects"]').value, 'QUAL end effects');
   }));
 };

@@ -1,8 +1,8 @@
 # Functional Verification Report
 
-Generated: 2026-12-30T13:35:24.624Z
+Generated: 2026-12-30T14:01:48.604Z
 
-Automated result summary: **101 PASS**, **0 FAIL**, **3 BLOCKED**, **0 NOT TESTED**.
+Automated result summary: **103 PASS**, **0 FAIL**, **3 BLOCKED**, **0 NOT TESTED**.
 
 **Formal acceptance status: BLOCKED pending target Microsoft Edge, desktop Excel, and interactive file-permission checks. This delivery is not represented as formally accepted.**
 
@@ -26,7 +26,7 @@ Automated engineering, UI, persistence-simulation, and independent XLSX checks p
 | XLSX structural integrity and independent reader opening | **PASS** | ZIP/XML checks and independent openpyxl validation pass. |
 | Desktop Excel opening without repair warning | **BLOCKED** | Desktop Microsoft Excel is unavailable in the sandbox. |
 | XLSX round-trip engineering-data preservation | **PASS** | Keys, relationships, custom values, memberships, full-precision Lambda, overrides, and history pass. |
-| Automated mandatory non-regression suites | **PASS** | 101 automated checks pass with no failures. |
+| Automated mandatory non-regression suites | **PASS** | 103 automated checks pass with no failures. |
 | Complete ZIP runs directly in target Microsoft Edge | **BLOCKED** | ZIP content is inspected, but direct target Edge execution requires the manual acceptance checklist. |
 
 ## Test suite inventory
@@ -39,7 +39,7 @@ Automated engineering, UI, persistence-simulation, and independent XLSX checks p
 | fmes | 15 |
 | database | 16 |
 | excel | 9 |
-| ui | 17 |
+| ui | 19 |
 | regression | 10 |
 
 See `reports/Non-Regression-Report.md` for every individual result and `docs/known-limitations.md` for residual risks.
