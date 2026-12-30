@@ -30,4 +30,12 @@
 .section-divider { grid-column: 1 / -1; border-top: 1px solid var(--color-border); margin: .45rem 0; padding-top: .65rem; }
 .record-references { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 1rem; margin: 1rem 0; }
 .record-references ul { margin: .25rem 0; padding-left: 1.25rem; }
-@media (max-width: 1100px) { .editor-grid { grid-template-columns: 1fr; } .editor-grid .wide, .section-divider { grid-column: 1; } }
+.association-manager { min-width: 260px; }
+.association-list { list-style: none; margin: .55rem 0; padding: 0; }
+.association-list li { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .4rem 0; border-bottom: 1px solid #e2e8ed; }
+.association-list li > span { min-width: 0; }
+.association-empty { color: var(--color-muted); font-style: italic; }
+.association-add > label { display: block; font-weight: 600; margin-bottom: .3rem; }
+.association-add > div { display: flex; flex-wrap: wrap; gap: .4rem; }
+.association-add select { flex: 1; min-width: 180px; padding: .4rem; border: 1px solid #9fadb8; border-radius: 3px; background: white; }
+@media (max-width: 1100px) { .editor-grid, .record-references { grid-template-columns: 1fr; } .editor-grid .wide, .section-divider { grid-column: 1; } }

@@ -40,10 +40,12 @@ Function and equipment editors support:
 
 - ID, title, and description editing.
 - Parent changes without changing the immutable key or silently regenerating the engineering ID.
-- Bidirectional many-to-many attachments.
+- Bidirectional many-to-many attachments using explicit **Add** and **Remove** controls.
 - Dynamic custom parameters where defined.
 - Cascading inactivation and selective reactivation.
 - History review.
+
+New functions and equipment start with **no associations**. The available-record list does not create links. To associate records, select an available function or equipment record and click **Add Function Association** or **Add Equipment Association**. The association appears immediately in both editors. Click **Remove** beside an attached record to inactivate that relationship without deleting its history. Saving title, description, parent, or custom-parameter metadata does not change associations implicitly.
 
 Circular parent relationships are rejected. Tree references point to the same records; they do not create duplicates.
 
