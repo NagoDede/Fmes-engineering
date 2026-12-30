@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Safety Engineering</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/explorer.css">
+  <link rel="stylesheet" href="css/tables.css">
+  <link rel="stylesheet" href="css/dialogs.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">SE</span>
+      <div><h1>Safety Engineering</h1><p>Offline FMEA / FMES engineering workspace</p></div>
+    </div>
+    <nav class="main-toolbar" aria-label="Main toolbar">
+      <button id="new-analysis" class="button primary" type="button">New Analysis</button>
+      <button id="open-database" class="button" type="button">Open Database</button>
+      <button id="save-database" class="button" type="button">Save Database</button>
+      <button id="import-xlsx" class="button" type="button">Import XLSX</button>
+      <button id="export-xlsx" class="button" type="button">Export XLSX</button>
+      <span class="toolbar-separator" aria-hidden="true"></span>
+      <button id="add-function" class="button" type="button">Add Function</button>
+      <button id="add-equipment" class="button" type="button">Add Equipment</button>
+      <button id="manage-parameters" class="button" type="button">Manage Parameters</button>
+      <button id="manage-configurations" class="button" type="button">Manage Configurations</button>
+    </nav>
+  </header>
+
+  <div class="application-layout">
+    <aside id="explorer" class="explorer" aria-label="Engineering explorer">
+      <div class="explorer-header"><strong>Explorer</strong><button id="hide-explorer" class="icon-button" type="button" title="Hide explorer" aria-label="Hide explorer">×</button></div>
+      <div class="explorer-controls">
+        <button id="expand-all" type="button">Expand all</button>
+        <button id="collapse-all" type="button">Collapse all</button>
+        <button id="reset-explorer" type="button">Reset width</button>
+      </div>
+      <label class="search-label" for="explorer-search">Search</label>
+      <input id="explorer-search" type="search" placeholder="Search engineering records" autocomplete="off">
+      <div id="explorer-tree" class="explorer-tree" role="tree" aria-label="Analyses and engineering records"></div>
+    </aside>
+    <div id="explorer-splitter" class="explorer-splitter" role="separator" aria-orientation="vertical" aria-label="Resize explorer" tabindex="0"></div>
+    <button id="show-explorer" class="show-explorer button" type="button" hidden>Show Explorer</button>
+
+    <main class="workspace">
+      <div class="workspace-header">
+        <div><h2 id="workspace-title">Safety Engineering</h2><p id="workspace-subtitle">Create or open an analysis to begin.</p></div>
+        <div class="configuration-control">
+          <label for="working-configuration">Working Configuration</label>
+          <select id="working-configuration" disabled></select>
+        </div>
+      </div>
+      <div id="context-actions" class="context-actions" aria-label="Contextual actions"></div>
+      <div id="workspace-content" class="workspace-content" tabindex="-1"></div>
+    </main>
+  </div>
+
+  <footer class="status-bar">
+    <span id="persistence-status" role="status" aria-live="polite">No database open</span>
+    <span id="selection-status"></span>
+    <span id="integrity-status">Offline • Local data</span>
+  </footer>
+
+  <dialog id="app-dialog" class="app-dialog" aria-labelledby="dialog-title">
+    <div id="dialog-content"></div>
+  </dialog>
+  <noscript>Safety Engineering requires JavaScript. All processing remains local and offline.</noscript>
+
+  <script src="lib/xlsx.full.min.js"></script>
+  <script src="lib/jszip.min.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/state.js"></script>
+  <script src="js/core/validation.js"></script>
+  <script src="js/core/transactions.js"></script>
+  <script src="js/services/history-service.js"></script>
+  <script src="js/services/hierarchy-service.js"></script>
+  <script src="js/services/fmes-calculation.js"></script>
+  <script src="js/services/lifecycle-service.js"></script>
+  <script src="js/services/integrity-service.js"></script>
+  <script src="js/model/parameters.js"></script>
+  <script src="js/model/configurations.js"></script>
+  <script src="js/model/analysis.js"></script>
+  <script src="js/model/relationships.js"></script>
+  <script src="js/model/functions.js"></script>
+  <script src="js/model/equipment.js"></script>
+  <script src="js/model/failure-effects.js"></script>
+  <script src="js/model/failure-modes.js"></script>
+  <script src="js/model/fmes.js"></script>
+  <script src="js/storage/database-migration.js"></script>
+  <script src="js/storage/local-database.js"></script>
+  <script src="js/storage/excel-export.js"></script>
+  <script src="js/storage/excel-import.js"></script>
+  <script src="js/storage/conflict-manager.js"></script>
+  <script src="js/ui/dialogs.js"></script>
+  <script src="js/ui/editor-common.js"></script>
+  <script src="js/ui/fmea-table.js"></script>
+  <script src="js/ui/fmes-table.js"></script>
+  <script src="js/ui/explorer.js"></script>
+  <script src="js/ui/function-editor.js"></script>
+  <script src="js/ui/equipment-editor.js"></script>
+  <script src="js/ui/failure-mode-editor.js"></script>
+  <script src="js/ui/fmes-editor.js"></script>
+  <script src="js/ui/parameter-manager.js"></script>
+  <script src="js/ui/configuration-manager.js"></script>
+  <script src="js/ui/toolbar.js"></script>
+  <script src="js/core/app.js"></script>
+</body>
+</html>

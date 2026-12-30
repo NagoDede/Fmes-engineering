@@ -1,0 +1,1176 @@
+{
+  "schema": "SafetyEngineeringDatabase",
+  "schemaVersion": 1,
+  "databaseMetadata": {
+    "databaseId": "database_be576c00-7058-47ff-8b7d-355208964d7a",
+    "title": "Test Database",
+    "createdAt": "2026-12-30T11:02:54.802Z",
+    "modifiedAt": "2026-12-30T11:02:54.802Z",
+    "revision": "1"
+  },
+  "analyses": [
+    {
+      "key": "analysis_1c6b85de-8bea-4559-9fd7-af99bc63ac37",
+      "id": "DEMO-001",
+      "name": "Demonstration Analysis",
+      "description": "",
+      "revision": "A",
+      "lambdaUnit": "failures per operating hour",
+      "workingConfigurationKey": "configuration_7b7621f6-c236-481a-8ad7-da8850f21330",
+      "status": "active",
+      "createdAt": "2026-12-30T11:02:54.816Z",
+      "modifiedAt": "2026-12-30T11:02:54.816Z",
+      "configurations": [
+        {
+          "key": "configuration_7b7621f6-c236-481a-8ad7-da8850f21330",
+          "id": "GEN",
+          "name": "GEN",
+          "description": "General configuration",
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.816Z",
+          "modifiedAt": "2026-12-30T11:02:54.816Z"
+        },
+        {
+          "key": "configuration_6bb34c5f-b87d-4227-aef8-ee3f65c457b7",
+          "id": "ADASI",
+          "name": "ADASI",
+          "description": "ADASI configuration",
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.816Z",
+          "modifiedAt": "2026-12-30T11:02:54.816Z"
+        }
+      ],
+      "functions": [
+        {
+          "key": "function_7d0cd5fd-4da4-4cc4-9549-dc41eae297f1",
+          "id": "EF-001",
+          "title": "Fuel Supply",
+          "description": "Supply fuel to the engine.",
+          "parentKey": null,
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.816Z",
+          "modifiedAt": "2026-12-30T11:02:54.816Z"
+        },
+        {
+          "key": "function_762fac68-2228-4ca7-953f-a47e9e5dd765",
+          "id": "EF-001.01",
+          "title": "Fuel Regulation",
+          "description": "Regulate fuel flow.",
+          "parentKey": "function_7d0cd5fd-4da4-4cc4-9549-dc41eae297f1",
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.818Z",
+          "modifiedAt": "2026-12-30T11:02:54.818Z"
+        },
+        {
+          "key": "function_cccfe732-5d00-4b92-8ab2-8d97dd12f49c",
+          "id": "EF-002",
+          "title": "Fuel Distribution",
+          "description": "",
+          "parentKey": null,
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.818Z",
+          "modifiedAt": "2026-12-30T11:02:54.818Z"
+        }
+      ],
+      "equipment": [
+        {
+          "key": "equipment_a50cf676-78a4-4707-9a42-87590efd22ae",
+          "id": "EQ-001",
+          "title": "Fuel Metering Unit",
+          "description": "",
+          "parentKey": null,
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.818Z",
+          "modifiedAt": "2026-12-30T11:02:54.818Z"
+        },
+        {
+          "key": "equipment_6453d77d-4771-469a-bec6-463243b8c007",
+          "id": "EQ-001.01",
+          "title": "Actuator",
+          "description": "",
+          "parentKey": "equipment_a50cf676-78a4-4707-9a42-87590efd22ae",
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.818Z",
+          "modifiedAt": "2026-12-30T11:02:54.818Z"
+        },
+        {
+          "key": "equipment_83de8208-7980-45f1-b394-4850eccb886d",
+          "id": "EQ-002",
+          "title": "Fuel Valve",
+          "description": "",
+          "parentKey": null,
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.818Z",
+          "modifiedAt": "2026-12-30T11:02:54.818Z"
+        }
+      ],
+      "functionEquipmentLinks": [
+        {
+          "key": "function-equipment_830aaf20-c639-4ffd-bd90-096d68233d91",
+          "functionKey": "function_762fac68-2228-4ca7-953f-a47e9e5dd765",
+          "equipmentKey": "equipment_a50cf676-78a4-4707-9a42-87590efd22ae",
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.818Z",
+          "modifiedAt": "2026-12-30T11:02:54.818Z"
+        },
+        {
+          "key": "function-equipment_8b9ee0c8-a339-462b-9f2b-16813c2730b4",
+          "functionKey": "function_762fac68-2228-4ca7-953f-a47e9e5dd765",
+          "equipmentKey": "equipment_83de8208-7980-45f1-b394-4850eccb886d",
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.818Z",
+          "modifiedAt": "2026-12-30T11:02:54.818Z"
+        },
+        {
+          "key": "function-equipment_bbbea331-1e97-480d-930c-75261aae7453",
+          "functionKey": "function_cccfe732-5d00-4b92-8ab2-8d97dd12f49c",
+          "equipmentKey": "equipment_83de8208-7980-45f1-b394-4850eccb886d",
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.818Z",
+          "modifiedAt": "2026-12-30T11:02:54.818Z"
+        }
+      ],
+      "failureModes": [
+        {
+          "key": "failure-mode_f00af7ea-db5e-4683-8f5b-846689fc6fb7",
+          "id": "FM-0001",
+          "title": "Valve stuck closed",
+          "cause": "Contamination",
+          "equipmentKey": "equipment_83de8208-7980-45f1-b394-4850eccb886d",
+          "localEffects": "No fuel flow",
+          "localDetection": "Local position switch",
+          "lambda": 0.000001,
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.818Z",
+          "modifiedAt": "2026-12-30T11:02:54.818Z"
+        },
+        {
+          "key": "failure-mode_cdcbe056-f938-42d6-b59c-0460febdd54b",
+          "id": "FM-0002",
+          "title": "Valve stuck open",
+          "cause": "Spring failure",
+          "equipmentKey": "equipment_83de8208-7980-45f1-b394-4850eccb886d",
+          "localEffects": "Uncommanded fuel flow",
+          "localDetection": "Local position switch",
+          "lambda": 0.000002,
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.819Z",
+          "modifiedAt": "2026-12-30T11:02:54.819Z"
+        },
+        {
+          "key": "failure-mode_90a5d3ae-a068-4fdf-8208-707d80951b6b",
+          "id": "FM-0003",
+          "title": "Incorrect metering",
+          "cause": "Sensor drift",
+          "equipmentKey": "equipment_a50cf676-78a4-4707-9a42-87590efd22ae",
+          "localEffects": "Incorrect flow",
+          "localDetection": "Local display",
+          "lambda": 5e-7,
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.819Z",
+          "modifiedAt": "2026-12-30T11:02:54.819Z"
+        },
+        {
+          "key": "failure-mode_9816615b-7fcd-4cfa-9ae1-cc0e9f6b06c5",
+          "id": "FM-0004",
+          "title": "Actuator seizure",
+          "cause": "Bearing wear",
+          "equipmentKey": "equipment_6453d77d-4771-469a-bec6-463243b8c007",
+          "localEffects": "No movement",
+          "localDetection": "Motor current",
+          "lambda": 2.5e-7,
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.819Z",
+          "modifiedAt": "2026-12-30T11:02:54.819Z"
+        }
+      ],
+      "failureModeFunctionLinks": [
+        {
+          "key": "failure-mode-function_9d7d028e-db08-4265-8c0c-95bca12a7b52",
+          "failureModeKey": "failure-mode_f00af7ea-db5e-4683-8f5b-846689fc6fb7",
+          "functionKey": "function_762fac68-2228-4ca7-953f-a47e9e5dd765",
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.819Z",
+          "modifiedAt": "2026-12-30T11:02:54.819Z"
+        },
+        {
+          "key": "failure-mode-function_ff496f25-159c-4c6b-a2ba-984fca2c000e",
+          "failureModeKey": "failure-mode_f00af7ea-db5e-4683-8f5b-846689fc6fb7",
+          "functionKey": "function_cccfe732-5d00-4b92-8ab2-8d97dd12f49c",
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.819Z",
+          "modifiedAt": "2026-12-30T11:02:54.819Z"
+        },
+        {
+          "key": "failure-mode-function_d23b379b-2740-4d9d-86d8-78d680596615",
+          "failureModeKey": "failure-mode_cdcbe056-f938-42d6-b59c-0460febdd54b",
+          "functionKey": "function_762fac68-2228-4ca7-953f-a47e9e5dd765",
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.819Z",
+          "modifiedAt": "2026-12-30T11:02:54.819Z"
+        },
+        {
+          "key": "failure-mode-function_4e41e640-9e95-407a-9d2b-1047a12baf81",
+          "failureModeKey": "failure-mode_90a5d3ae-a068-4fdf-8208-707d80951b6b",
+          "functionKey": "function_762fac68-2228-4ca7-953f-a47e9e5dd765",
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.819Z",
+          "modifiedAt": "2026-12-30T11:02:54.819Z"
+        },
+        {
+          "key": "failure-mode-function_0c4e30d8-77fb-4269-8ce1-ce71a2e2f5a5",
+          "failureModeKey": "failure-mode_9816615b-7fcd-4cfa-9ae1-cc0e9f6b06c5",
+          "functionKey": "function_762fac68-2228-4ca7-953f-a47e9e5dd765",
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.819Z",
+          "modifiedAt": "2026-12-30T11:02:54.819Z"
+        }
+      ],
+      "failureEffects": [
+        {
+          "key": "failure-effect_38f711be-90d0-4bc6-b813-1d2759263659",
+          "failureModeKey": "failure-mode_f00af7ea-db5e-4683-8f5b-846689fc6fb7",
+          "configurationKey": "configuration_7b7621f6-c236-481a-8ad7-da8850f21330",
+          "nextHigherEffects": "Loss of fuel supply",
+          "detection": "Crew warning and pressure indication",
+          "endEffects": "Engine shutdown",
+          "severityKey": "severity_a7acc385-c7ae-42bc-a056-b1310a76338e",
+          "probabilityKey": "probability_eefab6bf-ed04-4b83-b5cd-9052f5df8cd8",
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.819Z",
+          "modifiedAt": "2026-12-30T11:02:54.819Z"
+        },
+        {
+          "key": "failure-effect_1714eb59-c2d6-4210-8c11-5e4d45e9ba6a",
+          "failureModeKey": "failure-mode_cdcbe056-f938-42d6-b59c-0460febdd54b",
+          "configurationKey": "configuration_7b7621f6-c236-481a-8ad7-da8850f21330",
+          "nextHigherEffects": "Unstable fuel supply",
+          "detection": "Crew warning and pressure indication",
+          "endEffects": "Engine shutdown",
+          "severityKey": "severity_879dcc5c-6a2a-4140-b569-0af2b322cdd6",
+          "probabilityKey": "probability_53fc4328-a3c0-4ab9-8d47-470543ffc313",
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.819Z",
+          "modifiedAt": "2026-12-30T11:02:54.819Z"
+        },
+        {
+          "key": "failure-effect_954eed70-aad3-474a-a35e-525a5a24d928",
+          "failureModeKey": "failure-mode_90a5d3ae-a068-4fdf-8208-707d80951b6b",
+          "configurationKey": "configuration_7b7621f6-c236-481a-8ad7-da8850f21330",
+          "nextHigherEffects": "Loss of fuel supply",
+          "detection": "Crew warning and pressure indication",
+          "endEffects": "Engine shutdown",
+          "severityKey": "severity_5fc7d577-4431-4d25-bfbc-7aa769f71c9d",
+          "probabilityKey": "probability_7b3cc6fb-ead2-46f2-94e9-cafef4278b48",
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.819Z",
+          "modifiedAt": "2026-12-30T11:02:54.819Z"
+        },
+        {
+          "key": "failure-effect_0867232a-dea7-48b7-8f74-8213410b43e2",
+          "failureModeKey": "failure-mode_9816615b-7fcd-4cfa-9ae1-cc0e9f6b06c5",
+          "configurationKey": "configuration_7b7621f6-c236-481a-8ad7-da8850f21330",
+          "nextHigherEffects": "Unstable fuel supply",
+          "detection": "Crew warning and pressure indication",
+          "endEffects": "Engine shutdown",
+          "severityKey": "severity_e7d5d968-2400-4e70-81a9-6247022b04c0",
+          "probabilityKey": "probability_a1352b31-bc39-4cbf-b33b-66561699a39a",
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.819Z",
+          "modifiedAt": "2026-12-30T11:02:54.819Z"
+        }
+      ],
+      "fmes": [
+        {
+          "key": "fmes_9c660a16-04a9-4584-a537-439d0887ffe0",
+          "id": "FMES-001",
+          "title": "Fuel regulation loss",
+          "cause": "Multiple fuel metering failures",
+          "configurationKey": "configuration_7b7621f6-c236-481a-8ad7-da8850f21330",
+          "scopeType": "function",
+          "scopeKey": "function_762fac68-2228-4ca7-953f-a47e9e5dd765",
+          "localEffects": "Unstable fuel flow",
+          "localDetection": "Fuel pressure indication",
+          "lambdaMode": "calculated",
+          "overrideLambda": null,
+          "overrideJustification": "",
+          "overrideTimestamp": null,
+          "overrideReference": "",
+          "overrideAssumption": "",
+          "overrideReviewer": "",
+          "overrideRestoredAt": null,
+          "nextHigherEffects": "Loss of thrust",
+          "detection": "Crew alert",
+          "endEffects": "Engine shutdown",
+          "severityKey": "severity_5fc7d577-4431-4d25-bfbc-7aa769f71c9d",
+          "probabilityKey": "probability_7b3cc6fb-ead2-46f2-94e9-cafef4278b48",
+          "status": "active",
+          "isNewDraft": false,
+          "createdAt": "2026-12-30T11:02:54.819Z",
+          "modifiedAt": "2026-12-30T11:02:54.820Z"
+        },
+        {
+          "key": "fmes_3b884f96-5528-445e-989d-fa4181531c38",
+          "id": "FMES-002",
+          "title": "Valve failure combination",
+          "cause": "",
+          "configurationKey": "configuration_7b7621f6-c236-481a-8ad7-da8850f21330",
+          "scopeType": "equipment",
+          "scopeKey": "equipment_83de8208-7980-45f1-b394-4850eccb886d",
+          "localEffects": "",
+          "localDetection": "",
+          "lambdaMode": "override",
+          "overrideLambda": 0.0000025,
+          "overrideJustification": "Demonstration engineering justification",
+          "overrideTimestamp": "2026-12-30T11:02:54.820Z",
+          "overrideReference": "DEMO-ASSUMPTION-001",
+          "overrideAssumption": "Conservative screening value",
+          "overrideReviewer": "",
+          "overrideRestoredAt": null,
+          "nextHigherEffects": "",
+          "detection": "",
+          "endEffects": "",
+          "severityKey": null,
+          "probabilityKey": null,
+          "status": "active",
+          "isNewDraft": false,
+          "createdAt": "2026-12-30T11:02:54.820Z",
+          "modifiedAt": "2026-12-30T11:02:54.820Z"
+        }
+      ],
+      "fmesMemberships": [
+        {
+          "key": "fmes-membership_ba5d931e-e26c-428e-9aa0-1cfd5d7caa97",
+          "fmesKey": "fmes_9c660a16-04a9-4584-a537-439d0887ffe0",
+          "failureModeKey": "failure-mode_f00af7ea-db5e-4683-8f5b-846689fc6fb7",
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.820Z",
+          "modifiedAt": "2026-12-30T11:02:54.820Z"
+        },
+        {
+          "key": "fmes-membership_0b1c9a65-3c2a-4ea8-9659-870050da21fc",
+          "fmesKey": "fmes_9c660a16-04a9-4584-a537-439d0887ffe0",
+          "failureModeKey": "failure-mode_cdcbe056-f938-42d6-b59c-0460febdd54b",
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.820Z",
+          "modifiedAt": "2026-12-30T11:02:54.820Z"
+        },
+        {
+          "key": "fmes-membership_5b5efc49-2a85-4dec-8a70-700def3a8477",
+          "fmesKey": "fmes_9c660a16-04a9-4584-a537-439d0887ffe0",
+          "failureModeKey": "failure-mode_90a5d3ae-a068-4fdf-8208-707d80951b6b",
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.820Z",
+          "modifiedAt": "2026-12-30T11:02:54.820Z"
+        },
+        {
+          "key": "fmes-membership_84424e2d-3b24-49c8-aa03-be943e0947a9",
+          "fmesKey": "fmes_3b884f96-5528-445e-989d-fa4181531c38",
+          "failureModeKey": "failure-mode_f00af7ea-db5e-4683-8f5b-846689fc6fb7",
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.820Z",
+          "modifiedAt": "2026-12-30T11:02:54.820Z"
+        },
+        {
+          "key": "fmes-membership_f0b8f39b-79a6-4663-a9db-1a4b5577d1db",
+          "fmesKey": "fmes_3b884f96-5528-445e-989d-fa4181531c38",
+          "failureModeKey": "failure-mode_cdcbe056-f938-42d6-b59c-0460febdd54b",
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.820Z",
+          "modifiedAt": "2026-12-30T11:02:54.820Z"
+        }
+      ],
+      "customParameters": [
+        {
+          "key": "parameter_711fae3c-5d0a-4ef5-bd23-7e75f499f29c",
+          "name": "Inspection Method",
+          "dataType": "dropdown",
+          "scope": "failureMode",
+          "defaultValue": "Visual",
+          "mandatory": false,
+          "status": "active",
+          "displayOrder": 1,
+          "options": [
+            "Visual",
+            "Borescope",
+            "Test"
+          ],
+          "createdAt": "2026-12-30T11:02:54.819Z",
+          "modifiedAt": "2026-12-30T11:02:54.819Z"
+        },
+        {
+          "key": "parameter_afd0ddf2-628a-4104-ae58-74db90f8a752",
+          "name": "Evidence Reference",
+          "dataType": "text",
+          "scope": "configurationEffect",
+          "defaultValue": "",
+          "mandatory": false,
+          "status": "active",
+          "displayOrder": 2,
+          "options": [],
+          "createdAt": "2026-12-30T11:02:54.819Z",
+          "modifiedAt": "2026-12-30T11:02:54.819Z"
+        },
+        {
+          "key": "parameter_fd87577f-563b-4656-bac2-849ce5674d3d",
+          "name": "Review Required",
+          "dataType": "boolean",
+          "scope": "fmes",
+          "defaultValue": false,
+          "mandatory": false,
+          "status": "active",
+          "displayOrder": 3,
+          "options": [],
+          "createdAt": "2026-12-30T11:02:54.819Z",
+          "modifiedAt": "2026-12-30T11:02:54.819Z"
+        }
+      ],
+      "customParameterValues": [
+        {
+          "key": "parameter-value_9178aa12-75da-44e0-b630-3a1a3cbd1876",
+          "parameterKey": "parameter_711fae3c-5d0a-4ef5-bd23-7e75f499f29c",
+          "recordType": "failureMode",
+          "recordKey": "failure-mode_f00af7ea-db5e-4683-8f5b-846689fc6fb7",
+          "configurationKey": null,
+          "value": "Borescope",
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.819Z",
+          "modifiedAt": "2026-12-30T11:02:54.819Z"
+        },
+        {
+          "key": "parameter-value_e852f161-46f2-4305-9066-627faba778bd",
+          "parameterKey": "parameter_afd0ddf2-628a-4104-ae58-74db90f8a752",
+          "recordType": "failureEffect",
+          "recordKey": "failure-effect_38f711be-90d0-4bc6-b813-1d2759263659",
+          "configurationKey": "configuration_7b7621f6-c236-481a-8ad7-da8850f21330",
+          "value": "TEST-001",
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.819Z",
+          "modifiedAt": "2026-12-30T11:02:54.819Z"
+        },
+        {
+          "key": "parameter-value_2f6f2d3b-ac12-4816-9602-3a6aecbcfab0",
+          "parameterKey": "parameter_fd87577f-563b-4656-bac2-849ce5674d3d",
+          "recordType": "fmes",
+          "recordKey": "fmes_9c660a16-04a9-4584-a537-439d0887ffe0",
+          "configurationKey": "configuration_7b7621f6-c236-481a-8ad7-da8850f21330",
+          "value": true,
+          "status": "active",
+          "createdAt": "2026-12-30T11:02:54.820Z",
+          "modifiedAt": "2026-12-30T11:02:54.820Z"
+        }
+      ],
+      "severityScale": [
+        {
+          "key": "severity_53e9e486-8c69-43f9-908f-0b270981ccd1",
+          "label": "NSE",
+          "level": 1,
+          "description": "No safety effect",
+          "status": "active"
+        },
+        {
+          "key": "severity_a7acc385-c7ae-42bc-a056-b1310a76338e",
+          "label": "MIN",
+          "level": 2,
+          "description": "Minor",
+          "status": "active"
+        },
+        {
+          "key": "severity_879dcc5c-6a2a-4140-b569-0af2b322cdd6",
+          "label": "MAJ",
+          "level": 3,
+          "description": "Major",
+          "status": "active"
+        },
+        {
+          "key": "severity_5fc7d577-4431-4d25-bfbc-7aa769f71c9d",
+          "label": "HAZ",
+          "level": 4,
+          "description": "Hazardous",
+          "status": "active"
+        },
+        {
+          "key": "severity_e7d5d968-2400-4e70-81a9-6247022b04c0",
+          "label": "CAT",
+          "level": 5,
+          "description": "Catastrophic",
+          "status": "active"
+        }
+      ],
+      "probabilityScale": [
+        {
+          "key": "probability_eefab6bf-ed04-4b83-b5cd-9052f5df8cd8",
+          "label": "Extremely improbable",
+          "level": 1,
+          "description": "",
+          "status": "active"
+        },
+        {
+          "key": "probability_53fc4328-a3c0-4ab9-8d47-470543ffc313",
+          "label": "Extremely remote",
+          "level": 2,
+          "description": "",
+          "status": "active"
+        },
+        {
+          "key": "probability_7b3cc6fb-ead2-46f2-94e9-cafef4278b48",
+          "label": "Remote",
+          "level": 3,
+          "description": "",
+          "status": "active"
+        },
+        {
+          "key": "probability_a1352b31-bc39-4cbf-b33b-66561699a39a",
+          "label": "Probable",
+          "level": 5,
+          "description": "",
+          "status": "active"
+        }
+      ],
+      "columnVisibility": {},
+      "columnWidths": {},
+      "nextFailureModeNumber": 5,
+      "nextFmesNumber": 3,
+      "history": [
+        {
+          "key": "history_42e8b226-e541-45f4-b05a-f1c1ca10da75",
+          "timestamp": "2026-12-30T11:02:54.816Z",
+          "recordType": "Analysis",
+          "recordKey": "analysis_1c6b85de-8bea-4559-9fd7-af99bc63ac37",
+          "recordId": "DEMO-001",
+          "operation": "Creation",
+          "previousValue": null,
+          "newValue": {
+            "id": "DEMO-001",
+            "name": "Demonstration Analysis",
+            "revision": "A"
+          },
+          "details": "Analysis created with GEN and ADASI configurations."
+        },
+        {
+          "key": "history_58c23c54-ef78-40b5-8b65-d805ccb2e5d2",
+          "timestamp": "2026-12-30T11:02:54.816Z",
+          "recordType": "Function",
+          "recordKey": "function_7d0cd5fd-4da4-4cc4-9549-dc41eae297f1",
+          "recordId": "EF-001",
+          "operation": "Creation",
+          "previousValue": null,
+          "newValue": {
+            "key": "function_7d0cd5fd-4da4-4cc4-9549-dc41eae297f1",
+            "id": "EF-001",
+            "title": "Fuel Supply",
+            "description": "Supply fuel to the engine.",
+            "parentKey": null,
+            "status": "active",
+            "createdAt": "2026-12-30T11:02:54.816Z",
+            "modifiedAt": "2026-12-30T11:02:54.816Z"
+          },
+          "details": ""
+        },
+        {
+          "key": "history_f7e51d76-8249-4966-aa1a-f38ae133f3ff",
+          "timestamp": "2026-12-30T11:02:54.818Z",
+          "recordType": "Function",
+          "recordKey": "function_762fac68-2228-4ca7-953f-a47e9e5dd765",
+          "recordId": "EF-001.01",
+          "operation": "Creation",
+          "previousValue": null,
+          "newValue": {
+            "key": "function_762fac68-2228-4ca7-953f-a47e9e5dd765",
+            "id": "EF-001.01",
+            "title": "Fuel Regulation",
+            "description": "Regulate fuel flow.",
+            "parentKey": "function_7d0cd5fd-4da4-4cc4-9549-dc41eae297f1",
+            "status": "active",
+            "createdAt": "2026-12-30T11:02:54.818Z",
+            "modifiedAt": "2026-12-30T11:02:54.818Z"
+          },
+          "details": ""
+        },
+        {
+          "key": "history_d9c8f775-a102-4643-a1ea-6b3776eac0ab",
+          "timestamp": "2026-12-30T11:02:54.818Z",
+          "recordType": "Function",
+          "recordKey": "function_cccfe732-5d00-4b92-8ab2-8d97dd12f49c",
+          "recordId": "EF-002",
+          "operation": "Creation",
+          "previousValue": null,
+          "newValue": {
+            "key": "function_cccfe732-5d00-4b92-8ab2-8d97dd12f49c",
+            "id": "EF-002",
+            "title": "Fuel Distribution",
+            "description": "",
+            "parentKey": null,
+            "status": "active",
+            "createdAt": "2026-12-30T11:02:54.818Z",
+            "modifiedAt": "2026-12-30T11:02:54.818Z"
+          },
+          "details": ""
+        },
+        {
+          "key": "history_f6443ed8-61ad-4434-a979-f29062a56c1a",
+          "timestamp": "2026-12-30T11:02:54.818Z",
+          "recordType": "Equipment",
+          "recordKey": "equipment_a50cf676-78a4-4707-9a42-87590efd22ae",
+          "recordId": "EQ-001",
+          "operation": "Creation",
+          "previousValue": null,
+          "newValue": {
+            "key": "equipment_a50cf676-78a4-4707-9a42-87590efd22ae",
+            "id": "EQ-001",
+            "title": "Fuel Metering Unit",
+            "description": "",
+            "parentKey": null,
+            "status": "active",
+            "createdAt": "2026-12-30T11:02:54.818Z",
+            "modifiedAt": "2026-12-30T11:02:54.818Z"
+          },
+          "details": ""
+        },
+        {
+          "key": "history_b320f7ef-5114-4648-8fd1-5845ec43611a",
+          "timestamp": "2026-12-30T11:02:54.818Z",
+          "recordType": "Equipment",
+          "recordKey": "equipment_6453d77d-4771-469a-bec6-463243b8c007",
+          "recordId": "EQ-001.01",
+          "operation": "Creation",
+          "previousValue": null,
+          "newValue": {
+            "key": "equipment_6453d77d-4771-469a-bec6-463243b8c007",
+            "id": "EQ-001.01",
+            "title": "Actuator",
+            "description": "",
+            "parentKey": "equipment_a50cf676-78a4-4707-9a42-87590efd22ae",
+            "status": "active",
+            "createdAt": "2026-12-30T11:02:54.818Z",
+            "modifiedAt": "2026-12-30T11:02:54.818Z"
+          },
+          "details": ""
+        },
+        {
+          "key": "history_23cc9d71-47d8-4bf2-babe-bbc4302031fc",
+          "timestamp": "2026-12-30T11:02:54.818Z",
+          "recordType": "Equipment",
+          "recordKey": "equipment_83de8208-7980-45f1-b394-4850eccb886d",
+          "recordId": "EQ-002",
+          "operation": "Creation",
+          "previousValue": null,
+          "newValue": {
+            "key": "equipment_83de8208-7980-45f1-b394-4850eccb886d",
+            "id": "EQ-002",
+            "title": "Fuel Valve",
+            "description": "",
+            "parentKey": null,
+            "status": "active",
+            "createdAt": "2026-12-30T11:02:54.818Z",
+            "modifiedAt": "2026-12-30T11:02:54.818Z"
+          },
+          "details": ""
+        },
+        {
+          "key": "history_404b2ce2-0f42-4da3-ada6-60f4ecc415b3",
+          "timestamp": "2026-12-30T11:02:54.818Z",
+          "recordType": "FunctionEquipmentLink",
+          "recordKey": "function-equipment_830aaf20-c639-4ffd-bd90-096d68233d91",
+          "recordId": "EF-001.01 / EQ-001",
+          "operation": "RelationshipChange",
+          "previousValue": null,
+          "newValue": "active",
+          "details": ""
+        },
+        {
+          "key": "history_8dcdc42d-f973-48b4-96d3-b94fe625a7b1",
+          "timestamp": "2026-12-30T11:02:54.818Z",
+          "recordType": "FunctionEquipmentLink",
+          "recordKey": "function-equipment_8b9ee0c8-a339-462b-9f2b-16813c2730b4",
+          "recordId": "EF-001.01 / EQ-002",
+          "operation": "RelationshipChange",
+          "previousValue": null,
+          "newValue": "active",
+          "details": ""
+        },
+        {
+          "key": "history_71b7b4cb-0f2d-429d-99ce-71e746fe0a3a",
+          "timestamp": "2026-12-30T11:02:54.818Z",
+          "recordType": "FunctionEquipmentLink",
+          "recordKey": "function-equipment_bbbea331-1e97-480d-930c-75261aae7453",
+          "recordId": "EF-002 / EQ-002",
+          "operation": "RelationshipChange",
+          "previousValue": null,
+          "newValue": "active",
+          "details": ""
+        },
+        {
+          "key": "history_6c3f63c2-2343-4b71-8b68-3efcd4392b45",
+          "timestamp": "2026-12-30T11:02:54.819Z",
+          "recordType": "FailureMode",
+          "recordKey": "failure-mode_f00af7ea-db5e-4683-8f5b-846689fc6fb7",
+          "recordId": "FM-0001",
+          "operation": "Creation",
+          "previousValue": null,
+          "newValue": {
+            "key": "failure-mode_f00af7ea-db5e-4683-8f5b-846689fc6fb7",
+            "id": "FM-0001",
+            "title": "Valve stuck closed",
+            "cause": "Contamination",
+            "equipmentKey": "equipment_83de8208-7980-45f1-b394-4850eccb886d",
+            "localEffects": "No fuel flow",
+            "localDetection": "Local position switch",
+            "lambda": 0.000001,
+            "status": "active",
+            "createdAt": "2026-12-30T11:02:54.818Z",
+            "modifiedAt": "2026-12-30T11:02:54.818Z"
+          },
+          "details": ""
+        },
+        {
+          "key": "history_349ae2e2-9f4e-42d1-b57d-63f0a3b54fe9",
+          "timestamp": "2026-12-30T11:02:54.819Z",
+          "recordType": "FailureModeFunctionLink",
+          "recordKey": "failure-mode-function_9d7d028e-db08-4265-8c0c-95bca12a7b52",
+          "recordId": "FM-0001 / EF-001.01",
+          "operation": "RelationshipChange",
+          "previousValue": null,
+          "newValue": "active",
+          "details": ""
+        },
+        {
+          "key": "history_94ec6e21-0b4f-4692-a1af-f3fa4f4a3e17",
+          "timestamp": "2026-12-30T11:02:54.819Z",
+          "recordType": "FailureModeFunctionLink",
+          "recordKey": "failure-mode-function_ff496f25-159c-4c6b-a2ba-984fca2c000e",
+          "recordId": "FM-0001 / EF-002",
+          "operation": "RelationshipChange",
+          "previousValue": null,
+          "newValue": "active",
+          "details": ""
+        },
+        {
+          "key": "history_8d39c2ba-8a0b-4137-86fc-089a99a371ce",
+          "timestamp": "2026-12-30T11:02:54.819Z",
+          "recordType": "FailureMode",
+          "recordKey": "failure-mode_cdcbe056-f938-42d6-b59c-0460febdd54b",
+          "recordId": "FM-0002",
+          "operation": "Creation",
+          "previousValue": null,
+          "newValue": {
+            "key": "failure-mode_cdcbe056-f938-42d6-b59c-0460febdd54b",
+            "id": "FM-0002",
+            "title": "Valve stuck open",
+            "cause": "Spring failure",
+            "equipmentKey": "equipment_83de8208-7980-45f1-b394-4850eccb886d",
+            "localEffects": "Uncommanded fuel flow",
+            "localDetection": "Local position switch",
+            "lambda": 0.000002,
+            "status": "active",
+            "createdAt": "2026-12-30T11:02:54.819Z",
+            "modifiedAt": "2026-12-30T11:02:54.819Z"
+          },
+          "details": ""
+        },
+        {
+          "key": "history_4f867270-7f9b-4e5a-a2d7-c9517aeee727",
+          "timestamp": "2026-12-30T11:02:54.819Z",
+          "recordType": "FailureModeFunctionLink",
+          "recordKey": "failure-mode-function_d23b379b-2740-4d9d-86d8-78d680596615",
+          "recordId": "FM-0002 / EF-001.01",
+          "operation": "RelationshipChange",
+          "previousValue": null,
+          "newValue": "active",
+          "details": ""
+        },
+        {
+          "key": "history_2adcf5e8-1a6e-41ee-b752-380c4b18821f",
+          "timestamp": "2026-12-30T11:02:54.819Z",
+          "recordType": "FailureMode",
+          "recordKey": "failure-mode_90a5d3ae-a068-4fdf-8208-707d80951b6b",
+          "recordId": "FM-0003",
+          "operation": "Creation",
+          "previousValue": null,
+          "newValue": {
+            "key": "failure-mode_90a5d3ae-a068-4fdf-8208-707d80951b6b",
+            "id": "FM-0003",
+            "title": "Incorrect metering",
+            "cause": "Sensor drift",
+            "equipmentKey": "equipment_a50cf676-78a4-4707-9a42-87590efd22ae",
+            "localEffects": "Incorrect flow",
+            "localDetection": "Local display",
+            "lambda": 5e-7,
+            "status": "active",
+            "createdAt": "2026-12-30T11:02:54.819Z",
+            "modifiedAt": "2026-12-30T11:02:54.819Z"
+          },
+          "details": ""
+        },
+        {
+          "key": "history_be8aacbe-93b1-4256-9127-a316201a60e5",
+          "timestamp": "2026-12-30T11:02:54.819Z",
+          "recordType": "FailureModeFunctionLink",
+          "recordKey": "failure-mode-function_4e41e640-9e95-407a-9d2b-1047a12baf81",
+          "recordId": "FM-0003 / EF-001.01",
+          "operation": "RelationshipChange",
+          "previousValue": null,
+          "newValue": "active",
+          "details": ""
+        },
+        {
+          "key": "history_2947d583-715e-4a1f-b62b-44cd7588d9de",
+          "timestamp": "2026-12-30T11:02:54.819Z",
+          "recordType": "FailureMode",
+          "recordKey": "failure-mode_9816615b-7fcd-4cfa-9ae1-cc0e9f6b06c5",
+          "recordId": "FM-0004",
+          "operation": "Creation",
+          "previousValue": null,
+          "newValue": {
+            "key": "failure-mode_9816615b-7fcd-4cfa-9ae1-cc0e9f6b06c5",
+            "id": "FM-0004",
+            "title": "Actuator seizure",
+            "cause": "Bearing wear",
+            "equipmentKey": "equipment_6453d77d-4771-469a-bec6-463243b8c007",
+            "localEffects": "No movement",
+            "localDetection": "Motor current",
+            "lambda": 2.5e-7,
+            "status": "active",
+            "createdAt": "2026-12-30T11:02:54.819Z",
+            "modifiedAt": "2026-12-30T11:02:54.819Z"
+          },
+          "details": ""
+        },
+        {
+          "key": "history_b1428fc3-e1a6-4ce7-b884-679279fd94e3",
+          "timestamp": "2026-12-30T11:02:54.819Z",
+          "recordType": "FailureModeFunctionLink",
+          "recordKey": "failure-mode-function_0c4e30d8-77fb-4269-8ce1-ce71a2e2f5a5",
+          "recordId": "FM-0004 / EF-001.01",
+          "operation": "RelationshipChange",
+          "previousValue": null,
+          "newValue": "active",
+          "details": ""
+        },
+        {
+          "key": "history_35aa24f4-103f-441e-a078-d070b275aea4",
+          "timestamp": "2026-12-30T11:02:54.819Z",
+          "recordType": "FailureEffect",
+          "recordKey": "failure-effect_38f711be-90d0-4bc6-b813-1d2759263659",
+          "recordId": "FM-0001",
+          "operation": "Creation",
+          "previousValue": null,
+          "newValue": {
+            "key": "failure-effect_38f711be-90d0-4bc6-b813-1d2759263659",
+            "failureModeKey": "failure-mode_f00af7ea-db5e-4683-8f5b-846689fc6fb7",
+            "configurationKey": "configuration_7b7621f6-c236-481a-8ad7-da8850f21330",
+            "nextHigherEffects": "Loss of fuel supply",
+            "detection": "Crew warning and pressure indication",
+            "endEffects": "Engine shutdown",
+            "severityKey": "severity_a7acc385-c7ae-42bc-a056-b1310a76338e",
+            "probabilityKey": "probability_eefab6bf-ed04-4b83-b5cd-9052f5df8cd8",
+            "status": "active",
+            "createdAt": "2026-12-30T11:02:54.819Z",
+            "modifiedAt": "2026-12-30T11:02:54.819Z"
+          },
+          "details": "Configuration configuration_7b7621f6-c236-481a-8ad7-da8850f21330"
+        },
+        {
+          "key": "history_3816c3f3-d957-4240-b138-4fa54c87d37f",
+          "timestamp": "2026-12-30T11:02:54.819Z",
+          "recordType": "FailureEffect",
+          "recordKey": "failure-effect_1714eb59-c2d6-4210-8c11-5e4d45e9ba6a",
+          "recordId": "FM-0002",
+          "operation": "Creation",
+          "previousValue": null,
+          "newValue": {
+            "key": "failure-effect_1714eb59-c2d6-4210-8c11-5e4d45e9ba6a",
+            "failureModeKey": "failure-mode_cdcbe056-f938-42d6-b59c-0460febdd54b",
+            "configurationKey": "configuration_7b7621f6-c236-481a-8ad7-da8850f21330",
+            "nextHigherEffects": "Unstable fuel supply",
+            "detection": "Crew warning and pressure indication",
+            "endEffects": "Engine shutdown",
+            "severityKey": "severity_879dcc5c-6a2a-4140-b569-0af2b322cdd6",
+            "probabilityKey": "probability_53fc4328-a3c0-4ab9-8d47-470543ffc313",
+            "status": "active",
+            "createdAt": "2026-12-30T11:02:54.819Z",
+            "modifiedAt": "2026-12-30T11:02:54.819Z"
+          },
+          "details": "Configuration configuration_7b7621f6-c236-481a-8ad7-da8850f21330"
+        },
+        {
+          "key": "history_7c2c77fa-c331-4533-9530-e21f1404d1f0",
+          "timestamp": "2026-12-30T11:02:54.819Z",
+          "recordType": "FailureEffect",
+          "recordKey": "failure-effect_954eed70-aad3-474a-a35e-525a5a24d928",
+          "recordId": "FM-0003",
+          "operation": "Creation",
+          "previousValue": null,
+          "newValue": {
+            "key": "failure-effect_954eed70-aad3-474a-a35e-525a5a24d928",
+            "failureModeKey": "failure-mode_90a5d3ae-a068-4fdf-8208-707d80951b6b",
+            "configurationKey": "configuration_7b7621f6-c236-481a-8ad7-da8850f21330",
+            "nextHigherEffects": "Loss of fuel supply",
+            "detection": "Crew warning and pressure indication",
+            "endEffects": "Engine shutdown",
+            "severityKey": "severity_5fc7d577-4431-4d25-bfbc-7aa769f71c9d",
+            "probabilityKey": "probability_7b3cc6fb-ead2-46f2-94e9-cafef4278b48",
+            "status": "active",
+            "createdAt": "2026-12-30T11:02:54.819Z",
+            "modifiedAt": "2026-12-30T11:02:54.819Z"
+          },
+          "details": "Configuration configuration_7b7621f6-c236-481a-8ad7-da8850f21330"
+        },
+        {
+          "key": "history_3846f071-8d0e-4977-b97d-8bd7f4939c50",
+          "timestamp": "2026-12-30T11:02:54.819Z",
+          "recordType": "FailureEffect",
+          "recordKey": "failure-effect_0867232a-dea7-48b7-8f74-8213410b43e2",
+          "recordId": "FM-0004",
+          "operation": "Creation",
+          "previousValue": null,
+          "newValue": {
+            "key": "failure-effect_0867232a-dea7-48b7-8f74-8213410b43e2",
+            "failureModeKey": "failure-mode_9816615b-7fcd-4cfa-9ae1-cc0e9f6b06c5",
+            "configurationKey": "configuration_7b7621f6-c236-481a-8ad7-da8850f21330",
+            "nextHigherEffects": "Unstable fuel supply",
+            "detection": "Crew warning and pressure indication",
+            "endEffects": "Engine shutdown",
+            "severityKey": "severity_e7d5d968-2400-4e70-81a9-6247022b04c0",
+            "probabilityKey": "probability_a1352b31-bc39-4cbf-b33b-66561699a39a",
+            "status": "active",
+            "createdAt": "2026-12-30T11:02:54.819Z",
+            "modifiedAt": "2026-12-30T11:02:54.819Z"
+          },
+          "details": "Configuration configuration_7b7621f6-c236-481a-8ad7-da8850f21330"
+        },
+        {
+          "key": "history_e3e5b455-e78a-49da-b864-f2313913b454",
+          "timestamp": "2026-12-30T11:02:54.819Z",
+          "recordType": "Parameter",
+          "recordKey": "parameter_711fae3c-5d0a-4ef5-bd23-7e75f499f29c",
+          "recordId": "Inspection Method",
+          "operation": "Creation",
+          "previousValue": null,
+          "newValue": {
+            "key": "parameter_711fae3c-5d0a-4ef5-bd23-7e75f499f29c",
+            "name": "Inspection Method",
+            "dataType": "dropdown",
+            "scope": "failureMode",
+            "defaultValue": "Visual",
+            "mandatory": false,
+            "status": "active",
+            "displayOrder": 1,
+            "options": [
+              "Visual",
+              "Borescope",
+              "Test"
+            ],
+            "createdAt": "2026-12-30T11:02:54.819Z",
+            "modifiedAt": "2026-12-30T11:02:54.819Z"
+          },
+          "details": ""
+        },
+        {
+          "key": "history_0974f941-c13a-4e4e-9d4c-43c1cbd1747c",
+          "timestamp": "2026-12-30T11:02:54.819Z",
+          "recordType": "Parameter",
+          "recordKey": "parameter_afd0ddf2-628a-4104-ae58-74db90f8a752",
+          "recordId": "Evidence Reference",
+          "operation": "Creation",
+          "previousValue": null,
+          "newValue": {
+            "key": "parameter_afd0ddf2-628a-4104-ae58-74db90f8a752",
+            "name": "Evidence Reference",
+            "dataType": "text",
+            "scope": "configurationEffect",
+            "defaultValue": "",
+            "mandatory": false,
+            "status": "active",
+            "displayOrder": 2,
+            "options": [],
+            "createdAt": "2026-12-30T11:02:54.819Z",
+            "modifiedAt": "2026-12-30T11:02:54.819Z"
+          },
+          "details": ""
+        },
+        {
+          "key": "history_1181196b-93ec-4c93-9341-cee579911c6a",
+          "timestamp": "2026-12-30T11:02:54.819Z",
+          "recordType": "Parameter",
+          "recordKey": "parameter_fd87577f-563b-4656-bac2-849ce5674d3d",
+          "recordId": "Review Required",
+          "operation": "Creation",
+          "previousValue": null,
+          "newValue": {
+            "key": "parameter_fd87577f-563b-4656-bac2-849ce5674d3d",
+            "name": "Review Required",
+            "dataType": "boolean",
+            "scope": "fmes",
+            "defaultValue": false,
+            "mandatory": false,
+            "status": "active",
+            "displayOrder": 3,
+            "options": [],
+            "createdAt": "2026-12-30T11:02:54.819Z",
+            "modifiedAt": "2026-12-30T11:02:54.819Z"
+          },
+          "details": ""
+        },
+        {
+          "key": "history_762082eb-6351-4301-8a04-e78dbacd9def",
+          "timestamp": "2026-12-30T11:02:54.819Z",
+          "recordType": "ParameterValue",
+          "recordKey": "parameter-value_9178aa12-75da-44e0-b630-3a1a3cbd1876",
+          "recordId": "Inspection Method",
+          "operation": "Modification",
+          "previousValue": null,
+          "newValue": "Borescope",
+          "details": "failureMode:failure-mode_f00af7ea-db5e-4683-8f5b-846689fc6fb7"
+        },
+        {
+          "key": "history_88eb557f-5f18-4f8d-9ecd-a49d360ba569",
+          "timestamp": "2026-12-30T11:02:54.819Z",
+          "recordType": "ParameterValue",
+          "recordKey": "parameter-value_e852f161-46f2-4305-9066-627faba778bd",
+          "recordId": "Evidence Reference",
+          "operation": "Modification",
+          "previousValue": null,
+          "newValue": "TEST-001",
+          "details": "failureEffect:failure-effect_38f711be-90d0-4bc6-b813-1d2759263659:configuration_7b7621f6-c236-481a-8ad7-da8850f21330"
+        },
+        {
+          "key": "history_0dd77e27-a4b2-4b5a-8692-545b320bc85e",
+          "timestamp": "2026-12-30T11:02:54.820Z",
+          "recordType": "FMES",
+          "recordKey": "fmes_9c660a16-04a9-4584-a537-439d0887ffe0",
+          "recordId": "FMES-001",
+          "operation": "Creation",
+          "previousValue": null,
+          "newValue": {
+            "key": "fmes_9c660a16-04a9-4584-a537-439d0887ffe0",
+            "id": "FMES-001",
+            "title": "Fuel regulation loss",
+            "cause": "Multiple fuel metering failures",
+            "configurationKey": "configuration_7b7621f6-c236-481a-8ad7-da8850f21330",
+            "scopeType": "function",
+            "scopeKey": "function_762fac68-2228-4ca7-953f-a47e9e5dd765",
+            "localEffects": "Unstable fuel flow",
+            "localDetection": "Fuel pressure indication",
+            "lambdaMode": "calculated",
+            "overrideLambda": null,
+            "overrideJustification": "",
+            "overrideTimestamp": null,
+            "overrideReference": "",
+            "overrideAssumption": "",
+            "overrideReviewer": "",
+            "overrideRestoredAt": null,
+            "nextHigherEffects": "Loss of thrust",
+            "detection": "Crew alert",
+            "endEffects": "Engine shutdown",
+            "severityKey": "severity_5fc7d577-4431-4d25-bfbc-7aa769f71c9d",
+            "probabilityKey": "probability_7b3cc6fb-ead2-46f2-94e9-cafef4278b48",
+            "status": "active",
+            "isNewDraft": true,
+            "createdAt": "2026-12-30T11:02:54.819Z",
+            "modifiedAt": "2026-12-30T11:02:54.819Z"
+          },
+          "details": ""
+        },
+        {
+          "key": "history_5d814d81-de33-4442-b387-eda1a1d701d1",
+          "timestamp": "2026-12-30T11:02:54.820Z",
+          "recordType": "FMESMembership",
+          "recordKey": "fmes_9c660a16-04a9-4584-a537-439d0887ffe0",
+          "recordId": "FMES-001",
+          "operation": "MembershipChange",
+          "previousValue": [],
+          "newValue": [
+            "failure-mode_f00af7ea-db5e-4683-8f5b-846689fc6fb7",
+            "failure-mode_cdcbe056-f938-42d6-b59c-0460febdd54b",
+            "failure-mode_90a5d3ae-a068-4fdf-8208-707d80951b6b"
+          ],
+          "details": ""
+        },
+        {
+          "key": "history_d894902b-8600-407b-aa53-a875c208a3f6",
+          "timestamp": "2026-12-30T11:02:54.820Z",
+          "recordType": "ParameterValue",
+          "recordKey": "parameter-value_2f6f2d3b-ac12-4816-9602-3a6aecbcfab0",
+          "recordId": "Review Required",
+          "operation": "Modification",
+          "previousValue": null,
+          "newValue": true,
+          "details": "fmes:fmes_9c660a16-04a9-4584-a537-439d0887ffe0:configuration_7b7621f6-c236-481a-8ad7-da8850f21330"
+        },
+        {
+          "key": "history_b23738c3-45e5-4a44-b00f-944dabe9c9cc",
+          "timestamp": "2026-12-30T11:02:54.820Z",
+          "recordType": "FMES",
+          "recordKey": "fmes_3b884f96-5528-445e-989d-fa4181531c38",
+          "recordId": "FMES-002",
+          "operation": "Creation",
+          "previousValue": null,
+          "newValue": {
+            "key": "fmes_3b884f96-5528-445e-989d-fa4181531c38",
+            "id": "FMES-002",
+            "title": "Valve failure combination",
+            "cause": "",
+            "configurationKey": "configuration_7b7621f6-c236-481a-8ad7-da8850f21330",
+            "scopeType": "equipment",
+            "scopeKey": "equipment_83de8208-7980-45f1-b394-4850eccb886d",
+            "localEffects": "",
+            "localDetection": "",
+            "lambdaMode": "calculated",
+            "overrideLambda": null,
+            "overrideJustification": "",
+            "overrideTimestamp": null,
+            "overrideReference": "",
+            "overrideAssumption": "",
+            "overrideReviewer": "",
+            "overrideRestoredAt": null,
+            "nextHigherEffects": "",
+            "detection": "",
+            "endEffects": "",
+            "severityKey": null,
+            "probabilityKey": null,
+            "status": "active",
+            "isNewDraft": true,
+            "createdAt": "2026-12-30T11:02:54.820Z",
+            "modifiedAt": "2026-12-30T11:02:54.820Z"
+          },
+          "details": ""
+        },
+        {
+          "key": "history_1e45fe4b-15a8-4d45-9135-084d5caec9dd",
+          "timestamp": "2026-12-30T11:02:54.820Z",
+          "recordType": "FMESMembership",
+          "recordKey": "fmes_3b884f96-5528-445e-989d-fa4181531c38",
+          "recordId": "FMES-002",
+          "operation": "MembershipChange",
+          "previousValue": [],
+          "newValue": [
+            "failure-mode_f00af7ea-db5e-4683-8f5b-846689fc6fb7",
+            "failure-mode_cdcbe056-f938-42d6-b59c-0460febdd54b"
+          ],
+          "details": ""
+        },
+        {
+          "key": "history_ad85b8ac-dfca-4078-87f7-5ce030f76e9c",
+          "timestamp": "2026-12-30T11:02:54.820Z",
+          "recordType": "FMES",
+          "recordKey": "fmes_3b884f96-5528-445e-989d-fa4181531c38",
+          "recordId": "FMES-002",
+          "operation": "LambdaOverride",
+          "previousValue": {
+            "lambdaMode": "calculated",
+            "overrideLambda": null,
+            "overrideJustification": ""
+          },
+          "newValue": {
+            "lambdaMode": "override",
+            "overrideLambda": 0.0000025,
+            "overrideJustification": "Demonstration engineering justification",
+            "overrideTimestamp": "2026-12-30T11:02:54.820Z"
+          },
+          "details": "Calculated Lambda continues to be evaluated and preserved alongside the override."
+        }
+      ]
+    }
+  ]
+}

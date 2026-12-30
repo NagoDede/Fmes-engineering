@@ -1,0 +1,27 @@
+.app-dialog { width: min(760px, 90vw); max-height: 88vh; padding: 0; border: 1px solid #8196a5; border-radius: 6px; box-shadow: 0 12px 40px #0004; color: var(--color-text); }
+.app-dialog.wide { width: min(1180px, 95vw); }
+.app-dialog::backdrop { background: #0007; }
+.dialog-header { display: flex; justify-content: space-between; align-items: center; padding: .75rem 1rem; background: var(--color-primary-dark); color: white; }
+.dialog-header h2 { margin: 0; font-size: 1.1rem; }
+.dialog-header .icon-button { color: white; }
+.dialog-body { padding: 1rem; overflow: auto; max-height: calc(88vh - 125px); }
+.dialog-footer { display: flex; justify-content: flex-end; gap: .5rem; padding: .65rem 1rem; border-top: 1px solid var(--color-border); background: #f3f6f8; }
+.dialog-error { color: var(--color-danger); white-space: pre-wrap; margin: .5rem 0; }
+.form-field { display: flex; flex-direction: column; gap: .25rem; margin-bottom: .65rem; }
+.form-field > label, .form-label { font-weight: 600; }
+.form-field input:not([type="checkbox"]), .form-field select, .form-field textarea, .editor-grid input:not([type="checkbox"]), .editor-grid select, .editor-grid textarea { width: 100%; padding: .42rem; border: 1px solid #9fadb8; border-radius: 3px; background: white; }
+.form-field textarea, .editor-grid textarea { min-height: 74px; resize: vertical; }
+.form-field select[multiple], .editor-grid select[multiple] { min-height: 100px; }
+.form-field input[readonly] { background: #edf1f4; }
+.form-help { color: var(--color-muted); font-size: .78rem; }
+.checkbox-field { flex-direction: row; align-items: center; }
+.checkbox-field input { width: auto; }
+.manager-section { border: 1px solid var(--color-border); border-radius: 4px; margin-bottom: .75rem; background: white; }
+.manager-section > summary { cursor: pointer; padding: .65rem; font-weight: 700; background: #eaf0f5; }
+.manager-section-content { padding: .75rem; }
+.manager-form { display: grid; grid-template-columns: repeat(3, minmax(150px, 1fr)); gap: .5rem; align-items: end; margin-top: .75rem; }
+.manager-form .form-field { margin: 0; }
+.difference-list { max-height: 45vh; overflow: auto; }
+.difference-item { border-bottom: 1px solid var(--color-border); padding: .5rem 0; }
+.difference-item pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f4f6f8; padding: .4rem; max-height: 180px; overflow: auto; }
+.impact-list { max-height: 45vh; overflow: auto; }

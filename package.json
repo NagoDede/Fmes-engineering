@@ -1,0 +1,15 @@
+{
+  "name": "safety-engineering",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline standalone FMEA and FMES engineering workspace",
+  "scripts": {
+    "test": "node tests/run-tests.js",
+    "generate:examples": "node tests/generate-examples.js",
+    "build:zip": "node tests/build-delivery.js"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}
