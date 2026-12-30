@@ -30,7 +30,8 @@
     analysis.failureModes.push(failureMode);
     analysis.nextFailureModeNumber += 1;
     SE.services.History.record(analysis, { recordType: 'FailureMode', recordKey: failureMode.key, recordId: failureMode.id, operation: 'Creation', newValue: failureMode });
-    if (input.functionKeys) SE.model.Relationships.setFailureModeFunctions(analysis, failureMode.key, input.functionKeys);
+    const functionKeys = input.functionKeys === undefined ? SE.model.Relationships.functionsForEquipment(analysis, equipment.key).filter((fn) => fn.status === 'active').map((fn) => fn.key) : input.functionKeys;
+    if (functionKeys) SE.model.Relationships.setFailureModeFunctions(analysis, failureMode.key, functionKeys);
     Object.entries(input.customValues || {}).forEach(([parameterKey, value]) => SE.model.Parameters.setValue(analysis, parameterKey, 'failureMode', failureMode.key, null, value));
     return failureMode;
   }

@@ -61,4 +61,27 @@ async function waitFor(window, predicate, timeoutMs) {
   }
 }
 
-module.exports = { createUi, setControl, submit, click, waitFor };
+async function rightClick(window, selector) {
+  const element = window.document.querySelector(selector);
+  if (!element) throw new Error(`Element ${selector} not found.`);
+  element.dispatchEvent(new window.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 20, clientY: 20 }));
+  await new Promise((resolve) => setTimeout(resolve, 20));
+}
+
+async function dragAndDrop(window, sourceSelector, targetSelector) {
+  const source = window.document.querySelector(sourceSelector);
+  const target = window.document.querySelector(targetSelector);
+  if (!source || !target) throw new Error('Drag source or target not found.');
+  const dataTransfer = { effectAllowed: '', dropEffect: '', setData() {} };
+  const fire = (element, type) => {
+    const event = new window.Event(type, { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'dataTransfer', { value: dataTransfer });
+    element.dispatchEvent(event);
+  };
+  fire(source, 'dragstart');
+  fire(target, 'dragover');
+  fire(target, 'drop');
+  await new Promise((resolve) => setTimeout(resolve, 30));
+}
+
+module.exports = { createUi, setControl, submit, click, rightClick, dragAndDrop, waitFor };

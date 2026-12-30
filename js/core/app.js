@@ -9,7 +9,11 @@
     init() {
       this.storage = new SE.storage.LocalDatabase();
       this.storage.newDatabase();
-      this.explorer = new SE.ui.Explorer(document.getElementById('explorer-tree'), { onSelect: (selection) => this.select(selection) });
+      this.explorer = new SE.ui.Explorer(document.getElementById('explorer-tree'), {
+        onSelect: (selection) => this.select(selection),
+        onAction: (action, node) => this.handleTreeAction(action, node),
+        onDrop: (drag, target) => this.handleTreeDrop(drag, target)
+      });
       SE.ui.Toolbar.bind(this);
       SE.events.on('persistence-changed', () => this.renderStatus());
       document.querySelector('.workspace').addEventListener('click', (event) => {
@@ -248,8 +252,8 @@
         ...analysis.failureModes.map((record) => ({ record, type: 'failureMode', selection: 'failureModeRecord' })),
         ...analysis.fmes.map((record) => ({ record, type: 'fmes', selection: 'fmesRecord' }))
       ].filter((entry) => entry.record.status === 'inactive');
-      const rows = records.map(({ record, type, selection }) => `<tr><td>${SE.util.escapeHtml(type)}</td><td><button class="link-button" data-action="select-record" data-record-type="${selection}" data-key="${record.key}">${SE.util.escapeHtml(record.id)}</button></td><td>${SE.util.escapeHtml(record.title)}</td><td><button class="button" data-action="reactivate" data-record-type="${type}" data-key="${record.key}">Reactivate Selectively</button></td></tr>`).join('');
-      this.setWorkspace(`Inactive Records — ${analysis.id}`, 'Logical inactivation preserves engineering records and history.', '', `<table class="simple-table"><thead><tr><th>Type</th><th>ID</th><th>Title</th><th>Controlled action</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="empty-state">No inactive records.</td></tr>'}</tbody></table>`);
+      const rows = records.map(({ record, type, selection }) => `<tr><td>${SE.util.escapeHtml(type)}</td><td><button class="link-button" data-action="select-record" data-record-type="${selection}" data-key="${record.key}">${SE.util.escapeHtml(record.id)}</button></td><td>${SE.util.escapeHtml(record.title)}</td><td><button class="button" data-action="reactivate" data-record-type="${type}" data-key="${record.key}">Reactivate Selectively</button> <button class="button danger" data-action="delete-record" data-record-type="${type}" data-key="${record.key}">Delete Permanently</button></td></tr>`).join('');
+      this.setWorkspace(`Inactive Records — ${analysis.id}`, 'Right-click items to restore or delete them. Right-click the tree title to empty all inactive records. Audit history and ID sequences are retained after permanent deletion.', '<button class="button danger" data-action="empty-inactive">Empty Inactive Records</button>', `<table class="simple-table"><thead><tr><th>Type</th><th>ID</th><th>Title</th><th>Controlled action</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="empty-state">No inactive records.</td></tr>'}</tbody></table>`);
     },
 
     renderFmeaTable(container, analysis, context) {
@@ -288,6 +292,144 @@
       });
     },
 
+    handleTreeAction(action, node) {
+      const analysis = SE.State.getAnalysis(node.analysisKey);
+      if (!analysis) return false;
+      if (action === 'new-function') return SE.ui.FunctionEditor.createDialog(this, analysis);
+      if (action === 'new-subfunction') return SE.ui.FunctionEditor.addSubfunctionDialog(this, analysis, node.key);
+      if (action === 'new-equipment') return SE.ui.EquipmentEditor.createDialog(this, analysis);
+      if (action === 'new-subequipment') return SE.ui.EquipmentEditor.addSubEquipmentDialog(this, analysis, node.key);
+      if (action === 'new-failure-mode') return SE.ui.FailureModeEditor.createDialog(this, analysis, node.ownerKey || node.key);
+      if (action === 'new-fmes') return SE.ui.FMESEditor.createDialog(this, analysis);
+      if (action === 'inactivate-failure-mode-group') return this.confirmInactivateFailureModeGroup(analysis, node.ownerKey);
+      if (action === 'inactivate') return SE.ui.EditorCommon.inactivate(this, analysis, node.recordType, node.key);
+      if (action === 'reactivate') return SE.ui.EditorCommon.reactivate(this, analysis, node.recordType, node.key);
+      if (action === 'delete-record') return this.confirmPermanentDelete(analysis, node);
+      if (action === 'empty-inactive') return this.confirmEmptyInactive(analysis);
+      if (action === 'inactivate-analysis') return this.setAnalysisStatus(analysis, 'inactive');
+      if (action === 'reactivate-analysis') return this.setAnalysisStatus(analysis, 'active');
+      if (action === 'delete-analysis') return this.deleteAnalysis(analysis);
+      return false;
+    },
+
+    handleTreeDrop(drag, target) {
+      const analysis = SE.State.getAnalysis(drag.analysisKey);
+      if (!analysis) return false;
+      if (drag.recordType === 'function') {
+        const parentKey = target.recordType === 'functionsList' ? null : target.key;
+        return this.commit(analysis.key, 'MoveFunctionFromTree', (draft) => SE.model.Functions.update(draft, drag.key, { parentKey }));
+      }
+      if (drag.recordType === 'equipment') {
+        const parentKey = target.recordType === 'equipmentList' ? null : target.key;
+        return this.commit(analysis.key, 'MoveEquipmentFromTree', (draft) => SE.model.Equipment.update(draft, drag.key, { parentKey }));
+      }
+      if (drag.recordType === 'failureMode') {
+        const equipmentKey = target.recordType === 'equipment' ? target.key : target.ownerKey;
+        return this.commit(analysis.key, 'MoveFailureModeFromTree', (draft) => SE.model.FailureModes.update(draft, drag.key, { equipmentKey }));
+      }
+      return false;
+    },
+
+    async confirmInactivateFailureModeGroup(analysis, equipmentKey) {
+      const records = analysis.failureModes.filter((failureMode) => failureMode.equipmentKey === equipmentKey && failureMode.status === 'active');
+      if (!records.length) {
+        SE.ui.Dialogs.showMessage('Inactivate Failure Modes', 'No active failure mode is owned by this equipment.');
+        return false;
+      }
+      const message = `<p>Inactivate all active failure modes owned by this equipment and their relevant relationships?</p><ul>${records.map((record) => `<li>${SE.util.escapeHtml(record.id)} — ${SE.util.escapeHtml(record.title)}</li>`).join('')}</ul>`;
+      if (!await SE.ui.Dialogs.confirm({ title: 'Inactivate Failure Modes', message, danger: true, confirmLabel: 'Inactivate All' })) return false;
+      return this.commit(analysis.key, 'InactivateFailureModeGroup', (draft) => {
+        records.forEach((record) => SE.services.Lifecycle.inactivate(draft, 'failureMode', record.key));
+        return records.length;
+      });
+    },
+
+    deletionMessage(plan, title) {
+      const counts = Object.entries(plan.counts).map(([collection, count]) => `${collection}: ${count}`).join(', ');
+      return `<p><strong>${SE.util.escapeHtml(title)}</strong></p><p>This permanent deletion cannot be undone. Owned effects, relationships, and custom values included in the plan will also be removed. Audit history and ID sequences are retained.</p><p>${SE.util.escapeHtml(counts)}</p><ul>${plan.records.slice(0, 12).map((entry) => `<li>${SE.util.escapeHtml(entry.collection)} — ${SE.util.escapeHtml(entry.recordId)} (${SE.util.escapeHtml(entry.status)})</li>`).join('')}</ul>${plan.total > 12 ? `<p>… ${plan.total - 12} more records.</p>` : ''}`;
+    },
+
+    clearDeletedWorkspace(analysisKey, records, entireAnalysis) {
+      const prefix = `${analysisKey}:`;
+      const removed = (key) => key.startsWith(prefix) && (entireAnalysis || records.some((entry) => key.includes(`:${entry.recordKey}`)));
+      Object.keys(SE.state.ui.workspaceDrafts).forEach((key) => { if (removed(key)) delete SE.state.ui.workspaceDrafts[key]; });
+      Array.from(SE.state.ui.expanded).forEach((key) => { if (removed(key)) SE.state.ui.expanded.delete(key); });
+    },
+
+    async confirmPermanentDelete(analysis, node) {
+      let plan;
+      try { plan = SE.services.PermanentDeletion.planDeletion(analysis, node.recordType, node.key); } catch (error) { SE.ui.Dialogs.showError(error); return false; }
+      if (!plan.total) {
+        SE.ui.Dialogs.showMessage('Permanent deletion', 'No inactive record is available to delete.');
+        return false;
+      }
+      if (plan.blockers.length) {
+        SE.ui.Dialogs.showError(new Error(`Permanent deletion is blocked by active references:\n${plan.blockers.join('\n')}`));
+        return false;
+      }
+      const root = plan.records.find((entry) => entry.recordKey === node.key);
+      if (!await SE.ui.Dialogs.confirm({ title: 'Confirm permanent deletion', message: this.deletionMessage(plan, `Delete ${root ? root.recordId : node.key} permanently?`), danger: true, confirmLabel: 'Delete Permanently' })) return false;
+      const result = this.commit(analysis.key, 'PermanentDeletion', (draft) => SE.services.PermanentDeletion.deleteRecord(draft, node.recordType, node.key));
+      if (result && result.changed !== false) {
+        this.clearDeletedWorkspace(analysis.key, plan.records, false);
+        SE.State.setSelection({ type: 'inactiveList', key: 'inactive-records', analysisKey: analysis.key });
+        this.renderAll();
+      }
+      return result;
+    },
+
+    async confirmEmptyInactive(analysis) {
+      const plan = SE.services.PermanentDeletion.planEmpty(analysis);
+      if (!plan.total) {
+        SE.ui.Dialogs.showMessage('Empty Inactive Records', 'There are no inactive records to delete.');
+        return false;
+      }
+      if (plan.blockers.length) {
+        SE.ui.Dialogs.showError(new Error(`Empty Inactive Records is blocked by active references:\n${plan.blockers.join('\n')}`));
+        return false;
+      }
+      if (!await SE.ui.Dialogs.confirm({ title: 'Empty Inactive Records', message: this.deletionMessage(plan, `Permanently delete all ${plan.total} planned records and dependents?`), danger: true, confirmLabel: 'Empty Permanently' })) return false;
+      const result = this.commit(analysis.key, 'EmptyInactiveRecords', (draft) => SE.services.PermanentDeletion.emptyInactive(draft));
+      if (result && result.changed !== false) {
+        this.clearDeletedWorkspace(analysis.key, plan.records, false);
+        SE.State.setSelection({ type: 'inactiveList', key: 'inactive-records', analysisKey: analysis.key });
+        this.renderAll();
+      }
+      return result;
+    },
+
+    async setAnalysisStatus(analysis, status) {
+      const inactive = status === 'inactive';
+      if (!await SE.ui.Dialogs.confirm({ title: inactive ? 'Inactivate Analysis' : 'Restore Analysis', message: `${inactive ? 'Inactivate' : 'Restore'} analysis ${SE.util.escapeHtml(analysis.id)}? This changes the analysis status only; engineering records are not cascaded.`, danger: inactive, confirmLabel: inactive ? 'Inactivate Analysis' : 'Restore Analysis' })) return false;
+      return this.commitDatabase('AnalysisStatus', (database) => {
+        const draft = database.analyses.find((item) => item.key === analysis.key);
+        if (!draft) throw new Error('Analysis not found.');
+        const previousValue = draft.status;
+        draft.status = status;
+        draft.modifiedAt = new Date().toISOString();
+        SE.services.History.record(draft, { recordType: 'Analysis', recordKey: draft.key, recordId: draft.id, operation: inactive ? 'Inactivation' : 'Reactivation', previousValue, newValue: status });
+        return draft;
+      });
+    },
+
+    async deleteAnalysis(analysis) {
+      if (!await SE.ui.Dialogs.confirm({ title: 'Delete Analysis Permanently', message: `Permanently delete analysis <strong>${SE.util.escapeHtml(analysis.id)}</strong> and all of its engineering records? This cannot be undone.`, danger: true, confirmLabel: 'Delete Analysis Permanently' })) return false;
+      const result = this.commitDatabase('DeleteAnalysis', (database) => {
+        const index = database.analyses.findIndex((item) => item.key === analysis.key);
+        if (index < 0) throw new Error('Analysis not found.');
+        database.analyses.splice(index, 1);
+        return { changed: true, id: analysis.id };
+      });
+      if (result) {
+        this.clearDeletedWorkspace(analysis.key, [], true);
+        const remaining = SE.state.database.analyses;
+        if (remaining.length) SE.State.selectAnalysis(remaining[0].key);
+        else SE.State.setSelection({ type: 'welcome', key: null, analysisKey: null });
+        this.renderAll();
+      }
+      return result;
+    },
+
     handleAction(action, element) {
       if (action === 'new-analysis') return this.newAnalysis();
       if (action === 'import-xlsx') return this.importXlsx();
@@ -306,6 +448,8 @@
       if (action === 'manage-configurations') return SE.ui.ConfigurationManager.open(this, analysis);
       if (action === 'inactivate') return SE.ui.EditorCommon.inactivate(this, analysis, element.dataset.recordType, key);
       if (action === 'reactivate') return SE.ui.EditorCommon.reactivate(this, analysis, element.dataset.recordType, key);
+      if (action === 'delete-record') return this.confirmPermanentDelete(analysis, { recordType: element.dataset.recordType, key, analysisKey: analysis.key });
+      if (action === 'empty-inactive') return this.confirmEmptyInactive(analysis);
       if (action === 'history') {
         const type = element.dataset.recordType;
         const collection = { function: analysis.functions, equipment: analysis.equipment, failureMode: analysis.failureModes, fmes: analysis.fmes, analysis: [analysis] }[type];

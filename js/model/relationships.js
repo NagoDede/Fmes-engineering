@@ -50,6 +50,27 @@
     return link;
   }
 
+  function attachFailureModeFunctionToEquipment(analysis, failureModeKey, functionKey) {
+    const failureMode = analysis.failureModes.find((item) => item.key === failureModeKey);
+    const fn = analysis.functions.find((item) => item.key === functionKey);
+    if (!failureMode || !fn) throw new Error('Failure mode and function must exist before attachment.');
+    const equipment = analysis.equipment.find((item) => item.key === failureMode.equipmentKey);
+    if (!equipment) throw new Error('Owning equipment not found.');
+    if (failureMode.status !== 'active' || fn.status !== 'active' || equipment.status !== 'active') throw new Error('Failure mode, function, and owning equipment must be active before attachment.');
+    attachFailureModeFunction(analysis, failureModeKey, functionKey);
+    attachFunctionEquipment(analysis, functionKey, equipment.key);
+    return failureMode;
+  }
+
+  function detachFailureModeFunction(analysis, failureModeKey, functionKey) {
+    const link = findLink(analysis, 'failureModeFunctionLinks', 'failureModeKey', failureModeKey, 'functionKey', functionKey);
+    if (!link || link.status === 'inactive') return null;
+    link.status = 'inactive';
+    link.modifiedAt = new Date().toISOString();
+    SE.services.History.record(analysis, { recordType: 'FailureModeFunctionLink', recordKey: link.key, operation: 'RelationshipChange', previousValue: 'active', newValue: 'inactive' });
+    return link;
+  }
+
   function setFailureModeFunctions(analysis, failureModeKey, functionKeys) {
     const uniqueKeys = [...new Set(functionKeys || [])];
     uniqueKeys.forEach((key) => {
@@ -91,5 +112,5 @@
     return links.map((link) => analysis.functions.find((fn) => fn.key === link.functionKey)).filter(Boolean);
   }
 
-  SE.model.Relationships = { attachFunctionEquipment, detachFunctionEquipment, attachFailureModeFunction, setFailureModeFunctions, setFunctionEquipment, functionsForEquipment, equipmentForFunction, functionsForFailureMode };
+  SE.model.Relationships = { attachFunctionEquipment, detachFunctionEquipment, attachFailureModeFunction, attachFailureModeFunctionToEquipment, detachFailureModeFunction, setFailureModeFunctions, setFunctionEquipment, functionsForEquipment, equipmentForFunction, functionsForFailureMode };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-30T15:02:45.298Z",
+  "generatedAt": "2026-12-30T18:28:37.130Z",
   "counts": {
-    "PASS": 112,
+    "PASS": 126,
     "BLOCKED": 3
   },
   "results": [
@@ -9,7 +9,7 @@
       "suite": "model",
       "name": "Create analysis initializes independent empty engineering records and defaults",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.207Z",
+      "started": "2026-12-30T18:28:28.558Z",
       "durationMs": 0,
       "error": null
     },
@@ -17,7 +17,7 @@
       "suite": "model",
       "name": "Multiple analyses retain independent records, keys, histories, and selection",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.211Z",
+      "started": "2026-12-30T18:28:28.562Z",
       "durationMs": 0,
       "error": null
     },
@@ -25,7 +25,7 @@
       "suite": "model",
       "name": "Analysis can remain valid without equipment or failure modes",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.212Z",
+      "started": "2026-12-30T18:28:28.563Z",
       "durationMs": 0,
       "error": null
     },
@@ -33,7 +33,7 @@
       "suite": "model",
       "name": "Duplicate analysis IDs are rejected atomically",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.212Z",
+      "started": "2026-12-30T18:28:28.563Z",
       "durationMs": 0,
       "error": null
     },
@@ -41,7 +41,7 @@
       "suite": "model",
       "name": "Scientific Lambda notation is stored numerically and invalid values are rejected",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.213Z",
+      "started": "2026-12-30T18:28:28.564Z",
       "durationMs": 0,
       "error": null
     },
@@ -49,7 +49,7 @@
       "suite": "model",
       "name": "Custom parameter rename and inactivation preserve recorded values",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.214Z",
+      "started": "2026-12-30T18:28:28.565Z",
       "durationMs": 0,
       "error": null
     },
@@ -57,7 +57,7 @@
       "suite": "model",
       "name": "All custom parameter data types validate their values",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.215Z",
+      "started": "2026-12-30T18:28:28.565Z",
       "durationMs": 0,
       "error": null
     },
@@ -65,7 +65,7 @@
       "suite": "model",
       "name": "Mandatory custom parameters reject empty values",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.216Z",
+      "started": "2026-12-30T18:28:28.566Z",
       "durationMs": 0,
       "error": null
     },
@@ -73,7 +73,7 @@
       "suite": "model",
       "name": "Severity and probability levels are analysis-defined and referenced by immutable keys",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.216Z",
+      "started": "2026-12-30T18:28:28.566Z",
       "durationMs": 0,
       "error": null
     },
@@ -81,7 +81,7 @@
       "suite": "model",
       "name": "Integrity service reports broken references instead of silently accepting them",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.217Z",
+      "started": "2026-12-30T18:28:28.567Z",
       "durationMs": 0,
       "error": null
     },
@@ -89,7 +89,7 @@
       "suite": "hierarchy",
       "name": "Create top-level function and suffix-based subfunction",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.218Z",
+      "started": "2026-12-30T18:28:28.568Z",
       "durationMs": 0,
       "error": null
     },
@@ -97,7 +97,7 @@
       "suite": "hierarchy",
       "name": "Equipment hierarchy supports arbitrary recursive depth",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.218Z",
+      "started": "2026-12-30T18:28:28.568Z",
       "durationMs": 0,
       "error": null
     },
@@ -105,7 +105,7 @@
       "suite": "hierarchy",
       "name": "Circular function and equipment parent relationships are prevented",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.219Z",
+      "started": "2026-12-30T18:28:28.568Z",
       "durationMs": 0,
       "error": null
     },
@@ -113,7 +113,7 @@
       "suite": "hierarchy",
       "name": "Moving a function preserves immutable key and engineering ID",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.223Z",
+      "started": "2026-12-30T18:28:28.569Z",
       "durationMs": 0,
       "error": null
     },
@@ -121,7 +121,7 @@
       "suite": "hierarchy",
       "name": "Function and equipment attachments are many-to-many and editable from either side",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.223Z",
+      "started": "2026-12-30T18:28:28.569Z",
       "durationMs": 0,
       "error": null
     },
@@ -129,7 +129,7 @@
       "suite": "hierarchy",
       "name": "Tree references reuse records instead of duplicating engineering objects",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.224Z",
+      "started": "2026-12-30T18:28:28.569Z",
       "durationMs": 0,
       "error": null
     },
@@ -137,7 +137,7 @@
       "suite": "hierarchy",
       "name": "Function inactivation cascades to descendants and relationships but not equipment",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.224Z",
+      "started": "2026-12-30T18:28:28.569Z",
       "durationMs": 0,
       "error": null
     },
@@ -145,7 +145,7 @@
       "suite": "hierarchy",
       "name": "Equipment inactivation cascades to sub-equipment, owned failure modes, and relationships",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.224Z",
+      "started": "2026-12-30T18:28:28.570Z",
       "durationMs": 0,
       "error": null
     },
@@ -153,7 +153,7 @@
       "suite": "hierarchy",
       "name": "Selective equipment reactivation does not automatically restore every historical failure mode",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.225Z",
+      "started": "2026-12-30T18:28:28.570Z",
       "durationMs": 0,
       "error": null
     },
@@ -161,7 +161,7 @@
       "suite": "hierarchy",
       "name": "Failure-mode reactivation can be selected after equipment is active",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.225Z",
+      "started": "2026-12-30T18:28:28.571Z",
       "durationMs": 0,
       "error": null
     },
@@ -169,7 +169,7 @@
       "suite": "hierarchy",
       "name": "Invalid reactivation selection is rejected",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.226Z",
+      "started": "2026-12-30T18:28:28.571Z",
       "durationMs": 0,
       "error": null
     },
@@ -177,7 +177,7 @@
       "suite": "hierarchy",
       "name": "Atomic rollback leaves no partial hierarchy after a failed transaction",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.226Z",
+      "started": "2026-12-30T18:28:28.571Z",
       "durationMs": 0,
       "error": null
     },
@@ -185,7 +185,7 @@
       "suite": "fmea",
       "name": "Failure-mode IDs are automatic and analysis-specific",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.227Z",
+      "started": "2026-12-30T18:28:28.571Z",
       "durationMs": 0,
       "error": null
     },
@@ -193,7 +193,7 @@
       "suite": "fmea",
       "name": "Failure-mode identifiers are never reused after inactivation",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.227Z",
+      "started": "2026-12-30T18:28:28.572Z",
       "durationMs": 0,
       "error": null
     },
@@ -201,7 +201,7 @@
       "suite": "fmea",
       "name": "Failure mode has exactly one owner and editable common definition",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.228Z",
+      "started": "2026-12-30T18:28:28.572Z",
       "durationMs": 0,
       "error": null
     },
@@ -209,7 +209,7 @@
       "suite": "fmea",
       "name": "Configuration effects are independent and use the selected working configuration",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.228Z",
+      "started": "2026-12-30T18:28:28.572Z",
       "durationMs": 0,
       "error": null
     },
@@ -217,7 +217,7 @@
       "suite": "fmea",
       "name": "Detection is distinct from Local Detection and immediately follows Next Higher Effects",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.229Z",
+      "started": "2026-12-30T18:28:28.573Z",
       "durationMs": 0,
       "error": null
     },
@@ -225,7 +225,7 @@
       "suite": "fmea",
       "name": "All FMEA Entries filter displays every active failure mode",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.229Z",
+      "started": "2026-12-30T18:28:28.573Z",
       "durationMs": 0,
       "error": null
     },
@@ -233,7 +233,7 @@
       "suite": "fmea",
       "name": "Equipment FMEA filters direct owners and optionally includes sub-equipment",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.239Z",
+      "started": "2026-12-30T18:28:28.581Z",
       "durationMs": 0,
       "error": null
     },
@@ -241,7 +241,7 @@
       "suite": "fmea",
       "name": "Individual failure-mode view uses the same component and returns exactly one row",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.239Z",
+      "started": "2026-12-30T18:28:28.581Z",
       "durationMs": 0,
       "error": null
     },
@@ -249,7 +249,7 @@
       "suite": "fmea",
       "name": "Dynamic custom parameters add table columns and retain editable values",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.239Z",
+      "started": "2026-12-30T18:28:28.581Z",
       "durationMs": 0,
       "error": null
     },
@@ -257,7 +257,7 @@
       "suite": "fmea",
       "name": "Severity and probability assessments use scale keys rather than unrestricted text",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.239Z",
+      "started": "2026-12-30T18:28:28.582Z",
       "durationMs": 0,
       "error": null
     },
@@ -265,7 +265,23 @@
       "suite": "fmea",
       "name": "Attached functions are references displayed in the unified row",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.240Z",
+      "started": "2026-12-30T18:28:28.582Z",
+      "durationMs": 0,
+      "error": null
+    },
+    {
+      "suite": "fmea",
+      "name": "Failure-mode creation defaults to active functions associated with the owning equipment",
+      "status": "PASS",
+      "started": "2026-12-30T18:28:28.582Z",
+      "durationMs": 0,
+      "error": null
+    },
+    {
+      "suite": "fmea",
+      "name": "Adding a failure-mode function also attaches equipment and removal preserves that shared association",
+      "status": "PASS",
+      "started": "2026-12-30T18:28:28.582Z",
       "durationMs": 0,
       "error": null
     },
@@ -273,7 +289,7 @@
       "suite": "fmea",
       "name": "Lambda unit comes from analysis metadata and is not assumed",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.240Z",
+      "started": "2026-12-30T18:28:28.583Z",
       "durationMs": 0,
       "error": null
     },
@@ -281,7 +297,7 @@
       "suite": "fmes",
       "name": "FMES creation stores configuration, scope, and immutable identity",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.240Z",
+      "started": "2026-12-30T18:28:28.583Z",
       "durationMs": 0,
       "error": null
     },
@@ -289,7 +305,7 @@
       "suite": "fmes",
       "name": "Automatic FMES Lambda sums active contributors using the specification example",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.240Z",
+      "started": "2026-12-30T18:28:28.583Z",
       "durationMs": 0,
       "error": null
     },
@@ -297,7 +313,7 @@
       "suite": "fmes",
       "name": "Membership addition and removal update calculated Lambda",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.241Z",
+      "started": "2026-12-30T18:28:28.584Z",
       "durationMs": 0,
       "error": null
     },
@@ -305,7 +321,7 @@
       "suite": "fmes",
       "name": "Contributing failure-mode Lambda changes update FMES result",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.243Z",
+      "started": "2026-12-30T18:28:28.584Z",
       "durationMs": 0,
       "error": null
     },
@@ -313,7 +329,7 @@
       "suite": "fmes",
       "name": "Inactive contributors are excluded from FMES Lambda",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.243Z",
+      "started": "2026-12-30T18:28:28.584Z",
       "durationMs": 0,
       "error": null
     },
@@ -321,7 +337,7 @@
       "suite": "fmes",
       "name": "A failure mode can contribute to several FMES without record duplication",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.244Z",
+      "started": "2026-12-30T18:28:28.584Z",
       "durationMs": 0,
       "error": null
     },
@@ -329,7 +345,7 @@
       "suite": "fmes",
       "name": "Manual override requires a numeric Lambda and engineering justification",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.244Z",
+      "started": "2026-12-30T18:28:28.585Z",
       "durationMs": 0,
       "error": null
     },
@@ -337,7 +353,7 @@
       "suite": "fmes",
       "name": "Override displays calculated and applied values with explicit OVERRIDDEN text",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.244Z",
+      "started": "2026-12-30T18:28:28.585Z",
       "durationMs": 0,
       "error": null
     },
@@ -345,7 +361,7 @@
       "suite": "fmes",
       "name": "Underlying automatic value continues updating during override",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.245Z",
+      "started": "2026-12-30T18:28:28.585Z",
       "durationMs": 0,
       "error": null
     },
@@ -353,7 +369,7 @@
       "suite": "fmes",
       "name": "Restore automatic calculation preserves override information and records history",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.245Z",
+      "started": "2026-12-30T18:28:28.586Z",
       "durationMs": 0,
       "error": null
     },
@@ -361,7 +377,7 @@
       "suite": "fmes",
       "name": "FMES is inactivated when it loses its last valid contributor",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.245Z",
+      "started": "2026-12-30T18:28:28.586Z",
       "durationMs": 0,
       "error": null
     },
@@ -369,7 +385,7 @@
       "suite": "fmes",
       "name": "Empty newly created FMES draft is not automatically inactivated",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.246Z",
+      "started": "2026-12-30T18:28:28.586Z",
       "durationMs": 0,
       "error": null
     },
@@ -377,7 +393,7 @@
       "suite": "fmes",
       "name": "FMES table filters by working configuration",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.246Z",
+      "started": "2026-12-30T18:28:28.587Z",
       "durationMs": 0,
       "error": null
     },
@@ -385,7 +401,7 @@
       "suite": "fmes",
       "name": "Configuration duplication copies effects and FMES with new keys but not common failure modes",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.246Z",
+      "started": "2026-12-30T18:28:28.587Z",
       "durationMs": 0,
       "error": null
     },
@@ -393,7 +409,7 @@
       "suite": "fmes",
       "name": "FMES membership and override operations are recorded in history",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.247Z",
+      "started": "2026-12-30T18:28:28.588Z",
       "durationMs": 0,
       "error": null
     },
@@ -401,7 +417,7 @@
       "suite": "database",
       "name": "Atomic engineering transaction rolls back all related changes on failure",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.247Z",
+      "started": "2026-12-30T18:28:28.588Z",
       "durationMs": 0,
       "error": null
     },
@@ -409,7 +425,7 @@
       "suite": "database",
       "name": "History records timestamp, operation, previous and new values without fabricated author",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.247Z",
+      "started": "2026-12-30T18:28:28.588Z",
       "durationMs": 0,
       "error": null
     },
@@ -417,7 +433,7 @@
       "suite": "database",
       "name": "JSON save and reopen preserves multiple analyses and engineering relationships",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.247Z",
+      "started": "2026-12-30T18:28:28.588Z",
       "durationMs": 0,
       "error": null
     },
@@ -425,7 +441,7 @@
       "suite": "database",
       "name": "Schema migration initializes missing metadata and advances ID sequences",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.252Z",
+      "started": "2026-12-30T18:28:28.591Z",
       "durationMs": 0,
       "error": null
     },
@@ -433,7 +449,7 @@
       "suite": "database",
       "name": "Newer schema versions are rejected rather than destructively migrated",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.252Z",
+      "started": "2026-12-30T18:28:28.591Z",
       "durationMs": 0,
       "error": null
     },
@@ -441,7 +457,7 @@
       "suite": "database",
       "name": "Import conflict Keep Local does not modify local engineering data",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.252Z",
+      "started": "2026-12-30T18:28:28.591Z",
       "durationMs": 0,
       "error": null
     },
@@ -449,7 +465,7 @@
       "suite": "database",
       "name": "Accept Imported replaces only after an explicit conflict choice",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.253Z",
+      "started": "2026-12-30T18:28:28.592Z",
       "durationMs": 0,
       "error": null
     },
@@ -457,7 +473,7 @@
       "suite": "database",
       "name": "Import as separate analysis remaps immutable keys and preserves relationships",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.255Z",
+      "started": "2026-12-30T18:28:28.593Z",
       "durationMs": 0,
       "error": null
     },
@@ -465,7 +481,7 @@
       "suite": "database",
       "name": "Committed changes without an authorized file remain dirty and require explicit save",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.256Z",
+      "started": "2026-12-30T18:28:28.595Z",
       "durationMs": 0,
       "error": null
     },
@@ -473,7 +489,7 @@
       "suite": "database",
       "name": "Authorized local file write saves valid JSON and clears dirty status",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.256Z",
+      "started": "2026-12-30T18:28:28.595Z",
       "durationMs": 0,
       "error": null
     },
@@ -481,7 +497,7 @@
       "suite": "database",
       "name": "External file modification is detected before overwrite",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.257Z",
+      "started": "2026-12-30T18:28:28.595Z",
       "durationMs": 0,
       "error": null
     },
@@ -489,7 +505,7 @@
       "suite": "database",
       "name": "Write failures are reported and never marked as persisted",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.260Z",
+      "started": "2026-12-30T18:28:28.596Z",
       "durationMs": 0,
       "error": null
     },
@@ -497,7 +513,7 @@
       "suite": "database",
       "name": "Conflict review reports metadata and field-level differences",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.260Z",
+      "started": "2026-12-30T18:28:28.596Z",
       "durationMs": 0,
       "error": null
     },
@@ -505,7 +521,7 @@
       "suite": "database",
       "name": "Separate import assigns a unique analysis ID and preserves a valid independent key graph",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.262Z",
+      "started": "2026-12-30T18:28:28.598Z",
       "durationMs": 0,
       "error": null
     },
@@ -513,7 +529,7 @@
       "suite": "database",
       "name": "Record-key-only collisions are detected even when analysis ID and key differ",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.264Z",
+      "started": "2026-12-30T18:28:28.600Z",
       "durationMs": 0,
       "error": null
     },
@@ -521,7 +537,63 @@
       "suite": "database",
       "name": "Database validation rejects duplicate immutable record keys across analyses",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.265Z",
+      "started": "2026-12-30T18:28:28.601Z",
+      "durationMs": 0,
+      "error": null
+    },
+    {
+      "suite": "permanent-deletion",
+      "name": "Permanent deletion removes an inactive failure mode and owned dependents while retaining audit history and sequence",
+      "status": "PASS",
+      "started": "2026-12-30T18:28:28.601Z",
+      "durationMs": 0,
+      "error": null
+    },
+    {
+      "suite": "permanent-deletion",
+      "name": "Active independent references block permanent deletion and the transaction rolls back",
+      "status": "PASS",
+      "started": "2026-12-30T18:28:28.602Z",
+      "durationMs": 0,
+      "error": null
+    },
+    {
+      "suite": "permanent-deletion",
+      "name": "Permanent function deletion includes inactive descendants",
+      "status": "PASS",
+      "started": "2026-12-30T18:28:28.603Z",
+      "durationMs": 0,
+      "error": null
+    },
+    {
+      "suite": "permanent-deletion",
+      "name": "An active child blocks deletion of an inactive parent",
+      "status": "PASS",
+      "started": "2026-12-30T18:28:28.603Z",
+      "durationMs": 0,
+      "error": null
+    },
+    {
+      "suite": "permanent-deletion",
+      "name": "Empty Inactive Records purges eligible records and preserves active engineering data",
+      "status": "PASS",
+      "started": "2026-12-30T18:28:28.603Z",
+      "durationMs": 0,
+      "error": null
+    },
+    {
+      "suite": "permanent-deletion",
+      "name": "Empty Inactive Records blocks active assessments that use an inactive scale level",
+      "status": "PASS",
+      "started": "2026-12-30T18:28:28.604Z",
+      "durationMs": 0,
+      "error": null
+    },
+    {
+      "suite": "permanent-deletion",
+      "name": "Permanent deletion requires an inactive root record",
+      "status": "PASS",
+      "started": "2026-12-30T18:28:28.604Z",
       "durationMs": 0,
       "error": null
     },
@@ -529,7 +601,7 @@
       "suite": "excel",
       "name": "Workbook contains exactly two human-readable controlled worksheets",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.266Z",
+      "started": "2026-12-30T18:28:28.604Z",
       "durationMs": 0,
       "error": null
     },
@@ -537,7 +609,7 @@
       "suite": "excel",
       "name": "XLSX package is well-formed with frozen main headers, filters, widths, hidden technical columns, and wrapped styling",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.272Z",
+      "started": "2026-12-30T18:28:28.611Z",
       "durationMs": 0,
       "error": null
     },
@@ -545,7 +617,7 @@
       "suite": "excel",
       "name": "Two-sheet round-trip preserves every collection, multiple configurations, inactive records, overrides, and history",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.451Z",
+      "started": "2026-12-30T18:28:28.776Z",
       "durationMs": 0,
       "error": null
     },
@@ -553,7 +625,7 @@
       "suite": "excel",
       "name": "Lambda round-trip preserves full numeric precision",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.523Z",
+      "started": "2026-12-30T18:28:28.861Z",
       "durationMs": 0,
       "error": null
     },
@@ -561,7 +633,7 @@
       "suite": "excel",
       "name": "Compact visible engineering IDs resolve edited relationships when technical key cells are blank",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.546Z",
+      "started": "2026-12-30T18:28:28.895Z",
       "durationMs": 0,
       "error": null
     },
@@ -569,7 +641,7 @@
       "suite": "excel",
       "name": "Legacy 16-sheet workbooks remain importable with visible ID relationship resolution",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.585Z",
+      "started": "2026-12-30T18:28:28.940Z",
       "durationMs": 0,
       "error": null
     },
@@ -577,7 +649,7 @@
       "suite": "excel",
       "name": "FMES export visibly separates automatic values, mode, and override justification",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.603Z",
+      "started": "2026-12-30T18:28:28.965Z",
       "durationMs": 0,
       "error": null
     },
@@ -585,7 +657,7 @@
       "suite": "excel",
       "name": "Identical imports have no differences and edits report exact cells with Excel and database values",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.606Z",
+      "started": "2026-12-30T18:28:28.969Z",
       "durationMs": 0,
       "error": null
     },
@@ -593,7 +665,7 @@
       "suite": "excel",
       "name": "A new configuration and its own records merge automatically when all common data is unchanged",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.660Z",
+      "started": "2026-12-30T18:28:29.028Z",
       "durationMs": 0,
       "error": null
     },
@@ -601,7 +673,7 @@
       "suite": "excel",
       "name": "Common evolution blocks automatic configuration merge and leaves local data untouched",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.687Z",
+      "started": "2026-12-30T18:28:29.055Z",
       "durationMs": 0,
       "error": null
     },
@@ -609,7 +681,7 @@
       "suite": "excel",
       "name": "Common history evolution also blocks automatic configuration merge",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.710Z",
+      "started": "2026-12-30T18:28:29.079Z",
       "durationMs": 0,
       "error": null
     },
@@ -617,7 +689,7 @@
       "suite": "excel",
       "name": "A configuration added only through new Excel effect columns is detected and merged safely",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.735Z",
+      "started": "2026-12-30T18:28:29.104Z",
       "durationMs": 0,
       "error": null
     },
@@ -625,7 +697,7 @@
       "suite": "excel",
       "name": "Imported workbook conflict is detected by immutable key or engineering ID",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.752Z",
+      "started": "2026-12-30T18:28:29.122Z",
       "durationMs": 0,
       "error": null
     },
@@ -633,7 +705,7 @@
       "suite": "excel",
       "name": "Independent openpyxl reader validates compact workbook structure and formatting",
       "status": "PASS",
-      "started": "2026-12-30T15:02:39.770Z",
+      "started": "2026-12-30T18:28:29.141Z",
       "durationMs": 0,
       "error": null
     },
@@ -641,7 +713,7 @@
       "suite": "excel",
       "name": "Demonstration JSON and compact XLSX artifacts are present and reimportable",
       "status": "PASS",
-      "started": "2026-12-30T15:02:40.048Z",
+      "started": "2026-12-30T18:28:29.432Z",
       "durationMs": 0,
       "error": null
     },
@@ -649,7 +721,7 @@
       "suite": "ui",
       "name": "Application branding, offline shell, and all primary toolbar buttons render",
       "status": "PASS",
-      "started": "2026-12-30T15:02:40.069Z",
+      "started": "2026-12-30T18:28:29.449Z",
       "durationMs": 0,
       "error": null
     },
@@ -657,7 +729,7 @@
       "suite": "ui",
       "name": "New Analysis toolbar workflow creates defaults and an explorer entry",
       "status": "PASS",
-      "started": "2026-12-30T15:02:40.266Z",
+      "started": "2026-12-30T18:28:29.629Z",
       "durationMs": 0,
       "error": null
     },
@@ -665,7 +737,7 @@
       "suite": "ui",
       "name": "Function, equipment, attachment, failure mode, FMES, override, and restore work through actual UI",
       "status": "PASS",
-      "started": "2026-12-30T15:02:40.444Z",
+      "started": "2026-12-30T18:28:29.799Z",
       "durationMs": 0,
       "error": null
     },
@@ -673,7 +745,7 @@
       "suite": "ui",
       "name": "One reusable FMEA table renders analysis, equipment, and individual contexts with identical columns",
       "status": "PASS",
-      "started": "2026-12-30T15:02:41.068Z",
+      "started": "2026-12-30T18:28:30.426Z",
       "durationMs": 0,
       "error": null
     },
@@ -681,7 +753,7 @@
       "suite": "ui",
       "name": "Table filtering, sorting, and column visibility operate in the browser",
       "status": "PASS",
-      "started": "2026-12-30T15:02:41.227Z",
+      "started": "2026-12-30T18:28:30.588Z",
       "durationMs": 0,
       "error": null
     },
@@ -689,7 +761,7 @@
       "suite": "ui",
       "name": "Parameter manager creates a dynamic parameter and corresponding FMEA column",
       "status": "PASS",
-      "started": "2026-12-30T15:02:41.346Z",
+      "started": "2026-12-30T18:28:30.702Z",
       "durationMs": 0,
       "error": null
     },
@@ -697,7 +769,7 @@
       "suite": "ui",
       "name": "Configuration manager duplicates assessments and FMES with new keys",
       "status": "PASS",
-      "started": "2026-12-30T15:02:41.523Z",
+      "started": "2026-12-30T18:28:30.883Z",
       "durationMs": 0,
       "error": null
     },
@@ -705,7 +777,7 @@
       "suite": "ui",
       "name": "Unsaved workspace input and explorer expansion survive analysis switching",
       "status": "PASS",
-      "started": "2026-12-30T15:02:41.686Z",
+      "started": "2026-12-30T18:28:31.068Z",
       "durationMs": 0,
       "error": null
     },
@@ -713,7 +785,7 @@
       "suite": "ui",
       "name": "Import conflict offers Keep Local, Accept Imported, Review Differences, and Import as Separate",
       "status": "PASS",
-      "started": "2026-12-30T15:02:41.810Z",
+      "started": "2026-12-30T18:28:31.207Z",
       "durationMs": 0,
       "error": null
     },
@@ -721,7 +793,7 @@
       "suite": "ui",
       "name": "Subfunction and sub-equipment dialogs generate suffix-based hierarchical IDs",
       "status": "PASS",
-      "started": "2026-12-30T15:02:41.936Z",
+      "started": "2026-12-30T18:28:31.333Z",
       "durationMs": 0,
       "error": null
     },
@@ -729,7 +801,7 @@
       "suite": "ui",
       "name": "Configuration-specific effects are editable and remain independent when switching configuration",
       "status": "PASS",
-      "started": "2026-12-30T15:02:42.223Z",
+      "started": "2026-12-30T18:28:31.590Z",
       "durationMs": 0,
       "error": null
     },
@@ -737,7 +809,7 @@
       "suite": "ui",
       "name": "Lifecycle dialogs cascade inactivation and selectively reactivate only chosen records",
       "status": "PASS",
-      "started": "2026-12-30T15:02:42.506Z",
+      "started": "2026-12-30T18:28:31.854Z",
       "durationMs": 0,
       "error": null
     },
@@ -745,7 +817,7 @@
       "suite": "ui",
       "name": "Used scale levels require controlled reassignment and preserve inactive historical references",
       "status": "PASS",
-      "started": "2026-12-30T15:02:42.722Z",
+      "started": "2026-12-30T18:28:32.090Z",
       "durationMs": 0,
       "error": null
     },
@@ -753,7 +825,7 @@
       "suite": "ui",
       "name": "Explorer search, visibility, width, expansion, and keyboard controls operate",
       "status": "PASS",
-      "started": "2026-12-30T15:02:42.902Z",
+      "started": "2026-12-30T18:28:32.274Z",
       "durationMs": 0,
       "error": null
     },
@@ -761,7 +833,7 @@
       "suite": "ui",
       "name": "New equipment has no default function associations and explicit add/remove works",
       "status": "PASS",
-      "started": "2026-12-30T15:02:43.108Z",
+      "started": "2026-12-30T18:28:32.492Z",
       "durationMs": 0,
       "error": null
     },
@@ -769,7 +841,7 @@
       "suite": "ui",
       "name": "Function-side association add/remove stays bidirectional and starts empty for new functions",
       "status": "PASS",
-      "started": "2026-12-30T15:02:43.304Z",
+      "started": "2026-12-30T18:28:32.703Z",
       "durationMs": 0,
       "error": null
     },
@@ -777,7 +849,7 @@
       "suite": "ui",
       "name": "Association commits preserve metadata drafts and metadata saves never change links implicitly",
       "status": "PASS",
-      "started": "2026-12-30T15:02:43.482Z",
+      "started": "2026-12-30T18:28:32.880Z",
       "durationMs": 0,
       "error": null
     },
@@ -785,7 +857,7 @@
       "suite": "ui",
       "name": "Failure modes can be created per equipment, logically removed, filtered, and reactivated",
       "status": "PASS",
-      "started": "2026-12-30T15:02:43.726Z",
+      "started": "2026-12-30T18:28:33.138Z",
       "durationMs": 0,
       "error": null
     },
@@ -793,7 +865,7 @@
       "suite": "ui",
       "name": "A newly created configuration accepts complete effects and custom effect values",
       "status": "PASS",
-      "started": "2026-12-30T15:02:44.292Z",
+      "started": "2026-12-30T18:28:33.735Z",
       "durationMs": 0,
       "error": null
     },
@@ -801,7 +873,7 @@
       "suite": "ui",
       "name": "Compact import review shows exact Excel cells beside local database values",
       "status": "PASS",
-      "started": "2026-12-30T15:02:44.824Z",
+      "started": "2026-12-30T18:28:34.287Z",
       "durationMs": 0,
       "error": null
     },
@@ -809,7 +881,7 @@
       "suite": "ui",
       "name": "Actual UI import automatically adds a new configuration only when common data is unchanged",
       "status": "PASS",
-      "started": "2026-12-30T15:02:44.981Z",
+      "started": "2026-12-30T18:28:34.443Z",
       "durationMs": 0,
       "error": null
     },
@@ -817,7 +889,47 @@
       "suite": "ui",
       "name": "Actual UI import prompts with cell differences and does not merge when common data changed",
       "status": "PASS",
-      "started": "2026-12-30T15:02:45.119Z",
+      "started": "2026-12-30T18:28:34.579Z",
+      "durationMs": 0,
+      "error": null
+    },
+    {
+      "suite": "ui",
+      "name": "Failure-mode editor uses equipment functions, edits both link types correctly, and saves then creates another",
+      "status": "PASS",
+      "started": "2026-12-30T18:28:34.725Z",
+      "durationMs": 0,
+      "error": null
+    },
+    {
+      "suite": "ui",
+      "name": "Tree context menus create functions, equipment, and failure modes at the selected scope",
+      "status": "PASS",
+      "started": "2026-12-30T18:28:35.207Z",
+      "durationMs": 0,
+      "error": null
+    },
+    {
+      "suite": "ui",
+      "name": "Tree context menus exclude container inactivation and support restore, delete, and empty inactive",
+      "status": "PASS",
+      "started": "2026-12-30T18:28:35.920Z",
+      "durationMs": 0,
+      "error": null
+    },
+    {
+      "suite": "ui",
+      "name": "Tree drag-and-drop reorganizes functions, equipment, and failure modes and rejects cycles",
+      "status": "PASS",
+      "started": "2026-12-30T18:28:36.335Z",
+      "durationMs": 0,
+      "error": null
+    },
+    {
+      "suite": "ui",
+      "name": "Analysis context menu supports status restoration and confirmed permanent deletion",
+      "status": "PASS",
+      "started": "2026-12-30T18:28:36.737Z",
       "durationMs": 0,
       "error": null
     },
@@ -825,7 +937,7 @@
       "suite": "regression",
       "name": "Regression — Analysis: create, open multiple, switch, save, and reopen",
       "status": "PASS",
-      "started": "2026-12-30T15:02:45.267Z",
+      "started": "2026-12-30T18:28:37.095Z",
       "durationMs": 0,
       "error": null
     },
@@ -833,7 +945,7 @@
       "suite": "regression",
       "name": "Regression — Functions: create, subfunction, move, attach, remove, inactivate, reactivate",
       "status": "PASS",
-      "started": "2026-12-30T15:02:45.267Z",
+      "started": "2026-12-30T18:28:37.096Z",
       "durationMs": 0,
       "error": null
     },
@@ -841,7 +953,7 @@
       "suite": "regression",
       "name": "Regression — Equipment: create, sub-equipment, move, attach, failure modes, inactivate",
       "status": "PASS",
-      "started": "2026-12-30T15:02:45.268Z",
+      "started": "2026-12-30T18:28:37.096Z",
       "durationMs": 0,
       "error": null
     },
@@ -849,7 +961,7 @@
       "suite": "regression",
       "name": "Regression — Failure modes: automatic ID, create, edit, custom parameters, and Lambda",
       "status": "PASS",
-      "started": "2026-12-30T15:02:45.268Z",
+      "started": "2026-12-30T18:28:37.097Z",
       "durationMs": 0,
       "error": null
     },
@@ -857,7 +969,7 @@
       "suite": "regression",
       "name": "Regression — FMEA: working configuration, effects, and all three display contexts",
       "status": "PASS",
-      "started": "2026-12-30T15:02:45.268Z",
+      "started": "2026-12-30T18:28:37.097Z",
       "durationMs": 0,
       "error": null
     },
@@ -865,7 +977,7 @@
       "suite": "regression",
       "name": "Regression — FMES: create, edit, assign multiple failure modes, calculate, and update",
       "status": "PASS",
-      "started": "2026-12-30T15:02:45.268Z",
+      "started": "2026-12-30T18:28:37.098Z",
       "durationMs": 0,
       "error": null
     },
@@ -873,7 +985,7 @@
       "suite": "regression",
       "name": "Regression — FMES override: override, visible warning, and restore automatic",
       "status": "PASS",
-      "started": "2026-12-30T15:02:45.269Z",
+      "started": "2026-12-30T18:28:37.098Z",
       "durationMs": 0,
       "error": null
     },
@@ -881,7 +993,7 @@
       "suite": "regression",
       "name": "Regression — FMES lifecycle: configuration switch, contributor inactivation, and recalculation",
       "status": "PASS",
-      "started": "2026-12-30T15:02:45.269Z",
+      "started": "2026-12-30T18:28:37.099Z",
       "durationMs": 0,
       "error": null
     },
@@ -889,7 +1001,7 @@
       "suite": "regression",
       "name": "Regression — Excel: export, reimport, identifiers, relationships, parameters, and overrides",
       "status": "PASS",
-      "started": "2026-12-30T15:02:45.269Z",
+      "started": "2026-12-30T18:28:37.099Z",
       "durationMs": 0,
       "error": null
     },
@@ -897,7 +1009,7 @@
       "suite": "regression",
       "name": "Regression — Atomicity and history remain valid after a complete engineering workflow",
       "status": "PASS",
-      "started": "2026-12-30T15:02:45.295Z",
+      "started": "2026-12-30T18:28:37.129Z",
       "durationMs": 0,
       "error": null
     },
