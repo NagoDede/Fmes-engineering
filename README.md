@@ -28,14 +28,16 @@ To explore the demonstration workbook, select **Import XLSX** and choose `exampl
 - Logical inactivation, impact previews, and selective reactivation.
 - Atomic draft/validate/commit transactions and centralized referential-integrity checks.
 - Local JSON persistence, schema migration, external-file conflict detection, and explicit unsaved-change status.
-- Human-readable XLSX export/import with frozen headers, filters, widths, wrapped cells, full-precision Lambda values, and conflict review.
+- Two-sheet human-readable `FMEA`/`FMES` XLSX export/import with frozen main headers, filters, widths, wrapped cells, grouped technical columns, and full-precision Lambda values.
+- Cell-level import differences showing worksheet/cell, Excel value, and local database value; automatic new-configuration merge only when common and existing-configuration data are unchanged.
+- Backward-compatible import of legacy 16-sheet workbooks and explicit keep/accept/review/separate conflict choices.
 - Exploration controls for search, expansion, keyboard navigation, resizing, hiding, and width reset.
 - Per-analysis and per-configuration workspace drafts so switching context does not discard uncommitted form input.
 
 ## Demonstration data
 
 - `examples/Demonstration_Analysis.json` — local database containing one demonstration analysis.
-- `examples/Demonstration_Analysis.xlsx` — the same engineering records through the visible worksheet mapping.
+- `examples/Demonstration_Analysis.xlsx` — the same engineering records through the two-sheet `FMEA`/`FMES` mapping, with reference sections below the main tables.
 
 The demonstration includes recursive hierarchies, attachments, four failure modes, configuration effects, custom parameters, two FMES records, and one explicit Lambda override.
 
@@ -61,7 +63,7 @@ npm run generate:examples
 npm run build:zip
 ```
 
-The test runner executes model, hierarchy, FMEA, FMES, database, Excel, UI, and specification-level regression suites. It writes machine-readable and Markdown reports under `reports/`. The current delivery has 103 passing automated checks. Microsoft Edge interaction, desktop Excel opening, and interactive file-permission prompts are explicitly classified **BLOCKED** in this Linux sandbox; they are not claimed as verified. Independent XLSX validation with `openpyxl` is executed when available.
+The test runner executes model, hierarchy, FMEA, FMES, database, Excel, UI, and specification-level regression suites. It writes machine-readable and Markdown reports under `reports/`. The current delivery has 112 passing automated checks. Microsoft Edge interaction, desktop Excel opening, and interactive file-permission prompts are explicitly classified **BLOCKED** in this Linux sandbox; they are not claimed as verified. Independent XLSX validation with `openpyxl` is executed when available.
 
 ## Source layout
 

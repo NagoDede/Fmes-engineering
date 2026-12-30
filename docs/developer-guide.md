@@ -33,9 +33,12 @@ Immutable `key` values identify records. Engineering IDs such as `EF-001.01`, `E
 
 - `local-database.js` — authorized File System Access API writes, explicit download fallback, write queue, external-modification detection, and failure status.
 - `database-migration.js` — schema version 1 normalization, validation, serialization, and migration.
-- `excel-export.js` — controlled worksheet mapping and XLSX package formatting.
-- `excel-import.js` — visible-worksheet parsing, key/ID resolution, validation, and separate-import key remapping.
-- `conflict-manager.js` — difference review and explicit keep/accept/separate choices.
+- `excel-compact-common.js` — shared compact headers, cell grids, tables, reference sections, value parsing, and source-cell tracking.
+- `excel-compact-export.js` — two-sheet FMEA/FMES workbook mapping with grouped technical columns.
+- `excel-compact-import.js` — compact parsing, visible-ID-first resolution, relationship reconstruction, and source-cell metadata.
+- `excel-export.js` — compact export entry point, legacy workbook builder, and XLSX package formatting.
+- `excel-import.js` — format detection, legacy visible-worksheet parsing, validation, and separate-import key remapping.
+- `conflict-manager.js` — normalized field differences, exact source cells, new-configuration planning, atomic merge, and explicit keep/accept/separate choices.
 
 ### UI
 
@@ -83,13 +86,15 @@ The authoritative runtime store is JSON, not IndexedDB. Schema version is 1. See
 
 ## XLSX packaging
 
-SheetJS creates workbook data. JSZip then adds:
+SheetJS creates the two-sheet workbook data. JSZip then adds:
 
-- Frozen top-row panes.
-- Header and wrapped-cell styles.
-- Header row height.
+- Frozen panes below the main FMEA/FMES table headers.
+- Title, main-header, reference-header, and wrapped-cell styles.
+- Header row heights.
 
-SheetJS supplies filters and column widths. Lambda values are serialized with full-precision `Number.toExponential()` output rather than rounded display text. The importer resolves references by immutable key first, then visible engineering ID, and validates the resulting analysis.
+SheetJS supplies main-table filters, readable column widths, and grouped/hidden technical columns. Lambda values are serialized with full-precision `Number.toExponential()` output rather than rounded display text. Compact import gives visible engineering IDs/labels priority, falls back to technical keys when visible references are blank, tracks source cells, and validates the resulting analysis. Legacy import retains key-first resolution.
+
+`ConflictManager.planImport()` separates new-configuration additions from common/existing-configuration differences. `mergeNewConfigurations()` clones the database, appends only configuration-scoped records, records history, validates the complete candidate, and replaces live data only after success.
 
 ## Automated verification
 

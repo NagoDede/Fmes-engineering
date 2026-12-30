@@ -147,26 +147,37 @@ History includes timestamp, record type/key/ID, operation, previous value, new v
 
 ## 9. XLSX exchange and conflicts
 
-Export creates visible worksheets for metadata, configurations, hierarchies, relationships, failure modes, effects, FMES, memberships, parameters, values, scales, and history. Headers are frozen, filters and readable widths are applied, and descriptions are wrapped.
+Export creates exactly two worksheets:
 
-The FMES worksheet separately exports Calculated Lambda, Applied Lambda, Calculation Mode, Override Lambda, and Override Justification.
+- **FMEA** — analysis metadata, one row per failure mode, common engineering data, and a clearly labelled column group for each configuration.
+- **FMES** — one row per configuration-specific FMES, with contributors, automatic/applied Lambda, calculation mode, and override justification.
+
+Reference sections below the main tables preserve functions, equipment, relationships, configurations, custom parameters, scales, memberships, inactive records, and history. Main headers are frozen, filters and readable widths are applied, and descriptions are wrapped. Technical key/timestamp columns are grouped and hidden by default; engineering IDs remain visible.
 
 When editing worksheets:
 
-- Keep immutable key cells unchanged for existing records.
-- Relationship cells can use either immutable keys or visible engineering IDs.
-- Blank key cells generate new immutable keys during import.
-- Follow `docs/excel-schema.md` for types and column mappings.
-- Do not rename worksheet or column headers.
+- Do not rename existing worksheet, table, or column headers.
+- Visible engineering IDs/labels take precedence over technical keys in the compact format. Clear the visible reference to use a technical key instead.
+- Blank record keys generate new immutable keys during import.
+- Edit contributors and override inputs rather than the FMES columns marked `(automatic)`.
+- Follow `docs/excel-schema.md` for types, reference sections, and column mappings.
 
-If an imported analysis matches a local analysis ID or any immutable record key, choose explicitly:
+To add a configuration, add a configuration reference row, add an FMES row with a new Configuration ID, or duplicate an FMEA configuration column group and clear its technical configuration/effect/value keys. Detailed steps are in `docs/excel-schema.md`.
+
+Import first compares Excel with the local analysis:
+
+- **No engineering difference:** nothing changes.
+- **Only a new configuration and its own records:** the configuration is added automatically after verifying that common data and existing configurations are unchanged.
+- **Any common or existing-configuration change:** automatic merge is blocked and the application asks for an explicit choice.
+
+The review identifies the record and field, worksheet/cell (for example `FMEA!C12`), current database value, and imported Excel value. Choose explicitly:
 
 - **Keep Local**
 - **Accept Imported**
 - **Review Differences**
 - **Import as Separate Analysis**
 
-Import as separate consistently remaps immutable keys while preserving engineering record IDs and relationships. If the analysis ID already exists, a unique suffix such as `_2` is assigned and recorded in history. Local data is never overwritten silently.
+Import as separate consistently remaps immutable keys while preserving engineering record IDs and relationships. If the analysis ID already exists, a unique suffix such as `_2` is assigned and recorded in history. Local data is never overwritten silently. Legacy 16-sheet workbooks remain importable; their review is record/field-level rather than compact cell-level.
 
 ## 10. Troubleshooting
 

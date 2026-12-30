@@ -376,9 +376,18 @@
       if (!file) return false;
       try {
         const imported = await SE.storage.ExcelImport.importFile(file);
-        const existing = SE.storage.ConflictManager.conflictingAnalysis(SE.state.database, imported);
-        if (existing) return this.showImportConflict(imported, existing);
-        return this.applyImport(imported, 'acceptImported');
+        const plan = SE.storage.ConflictManager.planImport(SE.state.database, imported);
+        if (!plan.existing) return this.applyImport(imported, 'acceptImported');
+        if (!plan.changed) {
+          SE.ui.Dialogs.showMessage('XLSX Import', `No engineering difference was found between ${SE.util.escapeHtml(imported.id)} and the local analysis. No data was changed.`);
+          return false;
+        }
+        if (plan.canMerge) {
+          const applied = this.applyImport(imported, 'mergeConfigurations');
+          if (applied) SE.ui.Dialogs.showMessage('Configurations added', `Added ${SE.util.escapeHtml(plan.newConfigurations.map((configuration) => configuration.id).join(', '))}. The common engineering data and existing configurations were verified unchanged and were not replaced.`);
+          return applied;
+        }
+        return this.showImportConflict(imported, plan.existing, plan);
       } catch (error) { SE.ui.Dialogs.showError(error); return false; }
     },
 
@@ -395,9 +404,25 @@
       return true;
     },
 
-    showImportConflict(imported, existing) {
-      const html = `<div class="notice warning"><strong>Import conflict:</strong> ${SE.util.escapeHtml(imported.id)} shares an analysis ID or immutable keys with local analysis ${SE.util.escapeHtml(existing.id)}. No local data will be overwritten without an explicit choice.</div><div class="editor-actions"><button class="button" data-import-choice="keepLocal">Keep Local</button><button class="button danger" data-import-choice="acceptImported">Accept Imported</button><button class="button" data-import-choice="review">Review Differences</button><button class="button primary" data-import-choice="importSeparate">Import as Separate Analysis</button></div>`;
-      const dialog = SE.ui.Dialogs.openCustom({ title: 'XLSX Import Conflict', html, onMount: (element) => this.bindImportChoices(element, imported, existing) });
+    differenceValue(value) {
+      if (value === null || value === undefined || value === '') return '(empty)';
+      return typeof value === 'object' ? JSON.stringify(value) : String(value);
+    },
+
+    differenceListHtml(differences) {
+      if (!differences.length) return '<div class="notice">No engineering differences found.</div>';
+      return `<div class="difference-list">${differences.map((difference) => {
+        const location = difference.source ? `<div class="form-help">Excel cell ${SE.util.escapeHtml(difference.source.sheet)}!${SE.util.escapeHtml(difference.source.cell)} — ${SE.util.escapeHtml(difference.source.header || difference.label)}</div>` : '';
+        return `<div class="difference-item"><strong>${SE.util.escapeHtml(difference.recordType)} / ${SE.util.escapeHtml(difference.recordId)} / ${SE.util.escapeHtml(difference.label)}</strong>${location}<div class="editor-grid"><div><span class="form-label">Database contains</span><pre>${SE.util.escapeHtml(this.differenceValue(difference.localValue))}</pre></div><div><span class="form-label">Excel contains</span><pre>${SE.util.escapeHtml(this.differenceValue(difference.importedValue))}</pre></div></div></div>`;
+      }).join('')}</div>`;
+    },
+
+    showImportConflict(imported, existing, currentPlan) {
+      const plan = currentPlan || SE.storage.ConflictManager.planImport(SE.state.database, imported);
+      const preview = plan.differences.slice(0, 5);
+      const remaining = plan.differences.length - preview.length;
+      const html = `<div class="notice warning"><strong>Import differences:</strong> ${plan.differences.length} engineering change${plan.differences.length === 1 ? '' : 's'} detected between Excel and local analysis ${SE.util.escapeHtml(existing.id)}. No local data will be overwritten without an explicit choice.</div>${this.differenceListHtml(preview)}${remaining > 0 ? `<p>${remaining} additional difference${remaining === 1 ? '' : 's'} available in Review Differences.</p>` : ''}<div class="editor-actions"><button class="button" data-import-choice="keepLocal">Keep Local</button><button class="button danger" data-import-choice="acceptImported">Accept Imported</button><button class="button" data-import-choice="review">Review Differences</button><button class="button primary" data-import-choice="importSeparate">Import as Separate Analysis</button></div>`;
+      const dialog = SE.ui.Dialogs.openCustom({ title: 'XLSX Import Conflict', wide: true, html, onMount: (element) => this.bindImportChoices(element, imported, existing) });
       return dialog;
     },
 
@@ -412,7 +437,7 @@
 
     showImportDifferences(imported, existing) {
       const differences = SE.storage.ConflictManager.differences(existing, imported);
-      const html = `<p>${differences.length} difference${differences.length === 1 ? '' : 's'} found. Review before choosing an import action.</p><div class="difference-list">${differences.map((difference) => `<div class="difference-item"><strong>${SE.util.escapeHtml(difference.recordType)} / ${SE.util.escapeHtml(difference.recordId)} / ${SE.util.escapeHtml(difference.field)}</strong><div class="editor-grid"><div><span class="form-label">Local</span><pre>${SE.util.escapeHtml(JSON.stringify(difference.localValue, null, 2))}</pre></div><div><span class="form-label">Imported</span><pre>${SE.util.escapeHtml(JSON.stringify(difference.importedValue, null, 2))}</pre></div></div></div>`).join('')}</div><div class="dialog-footer"><button class="button" data-import-choice="keepLocal">Keep Local</button><button class="button danger" data-import-choice="acceptImported">Accept Imported</button><button class="button primary" data-import-choice="importSeparate">Import as Separate Analysis</button></div>`;
+      const html = `<p>${differences.length} difference${differences.length === 1 ? '' : 's'} found. Cell addresses refer to the imported workbook; values are shown beside the current local database content.</p>${this.differenceListHtml(differences)}<div class="dialog-footer"><button class="button" data-import-choice="keepLocal">Keep Local</button><button class="button danger" data-import-choice="acceptImported">Accept Imported</button><button class="button primary" data-import-choice="importSeparate">Import as Separate Analysis</button></div>`;
       SE.ui.Dialogs.openCustom({ title: 'Review Import Differences', wide: true, html, onMount: (dialog) => this.bindImportChoices(dialog, imported, existing) });
     },
 

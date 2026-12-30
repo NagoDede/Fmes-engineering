@@ -9,6 +9,7 @@ const { JSDOM } = require('jsdom');
 const { SE, root, richAnalysis } = require('./load-model');
 const XLSX = require('../lib/xlsx.full.min.js');
 const JSZip = require('../lib/jszip.min.js');
+const Compact = SE.storage.ExcelCompact;
 
 async function exported(value) {
   const source = value || richAnalysis();
@@ -21,55 +22,107 @@ function replaceRows(workbook, name, rows) {
   workbook.Sheets[name] = XLSX.utils.json_to_sheet(rows, { header: headers });
 }
 
+function setCell(sheet, address, value) {
+  if (value === '') {
+    delete sheet[address];
+    return;
+  }
+  const cell = sheet[address] || {};
+  cell.t = 's';
+  cell.v = String(value);
+  cell.w = String(value);
+  sheet[address] = cell;
+}
+
+function blankColumn(table, sheet, header) {
+  table.records.forEach((row) => { if (row.cells[header]) setCell(sheet, row.cells[header].cell, ''); });
+}
+
+function compactTable(workbook, sheetName, firstHeader) {
+  const grid = Compact.readGrid(workbook, sheetName);
+  return { grid, table: Compact.table(grid, firstHeader) };
+}
+
+function compactSection(workbook, sheetName, title) {
+  const grid = Compact.readGrid(workbook, sheetName);
+  return Compact.section(grid, title, false);
+}
+
+function databaseWith(value) {
+  return { schema: 'SafetyEngineeringDatabase', schemaVersion: 1, databaseMetadata: { databaseId: 'db' }, analyses: [value] };
+}
+
+function assertRecordSetsEqual(expected, actual, collection) {
+  assert.equal(actual.length, expected.length, `${collection} count`);
+  const actualByKey = new Map(actual.map((record) => [record.key, record]));
+  expected.forEach((record) => assert.deepEqual(actualByKey.get(record.key), record, `${collection}:${record.key}`));
+}
+
+function assertSameAnalysis(source, imported) {
+  ['key', 'id', 'name', 'description', 'revision', 'lambdaUnit', 'workingConfigurationKey', 'status', 'createdAt', 'modifiedAt', 'nextFailureModeNumber', 'nextFmesNumber'].forEach((field) => assert.equal(imported[field], source[field], field));
+  ['configurations', 'functions', 'equipment', 'functionEquipmentLinks', 'failureModes', 'failureModeFunctionLinks', 'failureEffects', 'fmes', 'fmesMemberships', 'customParameters', 'customParameterValues', 'severityScale', 'probabilityScale', 'history'].forEach((collection) => assertRecordSetsEqual(source[collection], imported[collection], collection));
+  assert.equal(SE.Validation.validateAnalysis(imported, null), true);
+}
+
+function duplicatedAnalysis() {
+  const value = richAnalysis();
+  SE.model.Configuration.duplicate(value, value.configurations[0].key, 'COPY');
+  return value;
+}
+
 module.exports = (test) => {
-  test('Workbook contains human-readable controlled worksheets rather than an embedded database payload', () => {
+  test('Workbook contains exactly two human-readable controlled worksheets', () => {
     const value = richAnalysis();
     const workbook = SE.storage.ExcelExport.buildWorkbook(value);
-    const required = ['Analysis', 'Configurations', 'Functions', 'Equipment', 'FunctionEquipmentLinks', 'FailureModes', 'FailureModeFunctions', 'FailureEffects', 'FMES', 'FMESMemberships', 'CustomParameters', 'CustomParameterValues', 'SeverityScale', 'ProbabilityScale', 'History'];
-    required.forEach((name) => assert.ok(workbook.SheetNames.includes(name), name));
-    const rows = XLSX.utils.sheet_to_json(workbook.Sheets.FailureModes);
-    assert.equal(rows.length, value.failureModes.length);
-    assert.ok(rows[0].FailureModeID);
-    assert.ok(rows[0].OwningEquipmentID);
-    assert.equal(rows[0].FailureModeKey, value.failureModes[0].key);
+    assert.deepEqual(workbook.SheetNames, ['FMEA', 'FMES']);
+    const { grid, table } = compactTable(workbook, 'FMEA', 'Failure Mode Key');
+    assert.equal(table.records.length, value.failureModes.length);
+    assert.equal(table.records[0].values['Failure Mode ID'], value.failureModes[0].id);
+    assert.equal(table.records[0].values['Owning Equipment ID'], value.equipment.find((equipment) => equipment.key === value.failureModes[0].equipmentKey).id);
+    assert.equal(table.records[0].values['Failure Mode Key'], value.failureModes[0].key);
+    const metadata = Compact.metadata(grid, table.headerRow);
+    assert.equal(metadata.values['Analysis ID'], value.id);
+    assert.equal(metadata.values.Schema, Compact.SCHEMA);
+    assert.ok(Compact.section(grid, Compact.SECTIONS.functions));
+    assert.ok(Compact.section(grid, Compact.SECTIONS.equipment));
     assert.equal(workbook.SheetNames.includes('EmbeddedJson'), false);
   });
 
-  test('XLSX package is well-formed with frozen headers, filters, widths, and wrapped styling', async () => {
+  test('XLSX package is well-formed with frozen main headers, filters, widths, hidden technical columns, and wrapped styling', async () => {
     const { data } = await exported();
     const zip = await JSZip.loadAsync(data);
     const workbook = XLSX.read(data, { type: 'array' });
+    assert.deepEqual(workbook.SheetNames, ['FMEA', 'FMES']);
     for (let index = 0; index < workbook.SheetNames.length; index += 1) {
       const xml = await zip.file(`xl/worksheets/sheet${index + 1}.xml`).async('string');
       const document = new JSDOM(xml, { contentType: 'text/xml' }).window.document;
       assert.equal(document.querySelector('parsererror'), null, workbook.SheetNames[index]);
       assert.equal((xml.match(/state="frozen"/g) || []).length, 1, workbook.SheetNames[index]);
       assert.match(xml, /<col /);
-      if (index > 0) assert.match(xml, /<autoFilter /);
+      assert.match(xml, /<autoFilter /);
+      assert.match(xml, /hidden="(?:1|true)"/);
     }
     const styles = await zip.file('xl/styles.xml').async('string');
     assert.match(styles, /wrapText="1"/);
     assert.match(styles, /FF1F4E78/);
   });
 
-  test('XLSX round-trip preserves immutable keys, relationships, parameters, FMES, overrides, and history', async () => {
-    const { source, data } = await exported();
+  test('Two-sheet round-trip preserves every collection, multiple configurations, inactive records, overrides, and history', async () => {
+    const source = duplicatedAnalysis();
+    source.functionEquipmentLinks[0].status = 'inactive';
+    source.failureModeFunctionLinks[0].status = 'inactive';
+    source.customParameterValues[0].status = 'inactive';
+    source.functions[0].id = 'EF|001';
+    const inspection = source.customParameters.find((parameter) => parameter.name === 'Inspection Method');
+    inspection.options = ['Visual|Detailed', 'Borescope', 'Test'];
+    inspection.defaultValue = 'Visual|Detailed';
+    SE.Validation.validateAnalysis(source, null);
+    const { data } = await exported(source);
     const imported = SE.storage.ExcelImport.importWorkbook(data);
-    assert.equal(imported.key, source.key);
-    assert.equal(imported.id, source.id);
-    ['configurations', 'functions', 'equipment', 'functionEquipmentLinks', 'failureModes', 'failureModeFunctionLinks', 'failureEffects', 'fmes', 'fmesMemberships', 'customParameters', 'customParameterValues', 'severityScale', 'probabilityScale'].forEach((collection) => {
-      assert.deepEqual(imported[collection].map((record) => record.key), source[collection].map((record) => record.key), collection);
-    });
-    assert.deepEqual(imported.functionEquipmentLinks.map((link) => [link.functionKey, link.equipmentKey, link.status]), source.functionEquipmentLinks.map((link) => [link.functionKey, link.equipmentKey, link.status]));
-    assert.deepEqual(imported.fmesMemberships.map((link) => [link.fmesKey, link.failureModeKey, link.status]), source.fmesMemberships.map((link) => [link.fmesKey, link.failureModeKey, link.status]));
-    assert.deepEqual(imported.customParameterValues.map((value) => [value.parameterKey, value.recordKey, value.value]), source.customParameterValues.map((value) => [value.parameterKey, value.recordKey, value.value]));
-    const sourceOverride = source.fmes.find((fmes) => fmes.lambdaMode === 'override');
-    const importedOverride = imported.fmes.find((fmes) => fmes.key === sourceOverride.key);
-    assert.equal(importedOverride.lambdaMode, 'override');
-    assert.equal(importedOverride.overrideLambda, sourceOverride.overrideLambda);
-    assert.equal(importedOverride.overrideJustification, sourceOverride.overrideJustification);
-    source.history.forEach((entry) => assert.ok(imported.history.some((item) => item.key === entry.key && item.operation === entry.operation)));
-    assert.equal(SE.Validation.validateAnalysis(imported, null), true);
+    assertSameAnalysis(source, imported);
+    const secondData = await SE.storage.ExcelExport.exportArrayBuffer(imported);
+    const secondImport = SE.storage.ExcelImport.importWorkbook(secondData);
+    assertSameAnalysis(source, secondImport);
   });
 
   test('Lambda round-trip preserves full numeric precision', async () => {
@@ -81,9 +134,47 @@ module.exports = (test) => {
     assert.equal(imported.failureModes[0].lambda, precise);
   });
 
-  test('Visible engineering IDs can resolve edited worksheet relationships when key cells are blank', async () => {
-    const { data } = await exported();
+  test('Compact visible engineering IDs resolve edited relationships when technical key cells are blank', async () => {
+    const { source, data } = await exported();
     const workbook = XLSX.read(data, { type: 'array' });
+    const fmeaSheet = workbook.Sheets.FMEA;
+    const { table } = compactTable(workbook, 'FMEA', 'Failure Mode Key');
+    blankColumn(table, fmeaSheet, 'Owning Equipment Key');
+    blankColumn(table, fmeaSheet, 'Attached Function Keys');
+    const functions = compactSection(workbook, 'FMEA', Compact.SECTIONS.functions);
+    blankColumn(functions, fmeaSheet, 'Parent Function Key');
+    const equipment = compactSection(workbook, 'FMEA', Compact.SECTIONS.equipment);
+    blankColumn(equipment, fmeaSheet, 'Parent Equipment Key');
+    const functionLinks = compactSection(workbook, 'FMEA', Compact.SECTIONS.functionEquipmentLinks);
+    blankColumn(functionLinks, fmeaSheet, 'Function Key');
+    blankColumn(functionLinks, fmeaSheet, 'Equipment Key');
+    const failureLinks = compactSection(workbook, 'FMEA', Compact.SECTIONS.failureModeFunctionLinks);
+    blankColumn(failureLinks, fmeaSheet, 'Failure Mode Key');
+    blankColumn(failureLinks, fmeaSheet, 'Function Key');
+    const fmesSheet = workbook.Sheets.FMES;
+    const { table: fmesTable } = compactTable(workbook, 'FMES', 'FMES Key');
+    blankColumn(fmesTable, fmesSheet, 'Configuration Key');
+    blankColumn(fmesTable, fmesSheet, 'Scope Key');
+    blankColumn(fmesTable, fmesSheet, 'Severity Key');
+    blankColumn(fmesTable, fmesSheet, 'Probability Key');
+    blankColumn(fmesTable, fmesSheet, 'Contributing Failure Mode Keys');
+    const memberships = compactSection(workbook, 'FMES', Compact.SECTIONS.fmesMemberships);
+    blankColumn(memberships, fmesSheet, 'FMES Key');
+    blankColumn(memberships, fmesSheet, 'Failure Mode Key');
+    const edited = XLSX.write(workbook, { type: 'array', bookType: 'xlsx' });
+    const imported = SE.storage.ExcelImport.importWorkbook(edited);
+    assert.ok(imported.functions.some((fn) => fn.parentKey));
+    imported.failureModes.forEach((failureMode) => assert.ok(imported.equipment.some((item) => item.key === failureMode.equipmentKey)));
+    assert.equal(imported.functionEquipmentLinks.length, source.functionEquipmentLinks.length);
+    assert.equal(imported.failureModeFunctionLinks.length, source.failureModeFunctionLinks.length);
+    assert.equal(imported.fmesMemberships.length, source.fmesMemberships.length);
+    assert.equal(SE.Validation.validateAnalysis(imported, null), true);
+  });
+
+  test('Legacy 16-sheet workbooks remain importable with visible ID relationship resolution', () => {
+    const source = richAnalysis();
+    const workbook = SE.storage.ExcelExport.buildLegacyWorkbook(source);
+    assert.equal(workbook.SheetNames.length, 16);
     const functions = XLSX.utils.sheet_to_json(workbook.Sheets.Functions);
     functions.forEach((row) => { row.ParentKey = ''; });
     replaceRows(workbook, 'Functions', functions);
@@ -105,28 +196,156 @@ module.exports = (test) => {
     assert.equal(SE.Validation.validateAnalysis(imported, null), true);
   });
 
-  test('FMES export visibly separates calculated, applied, mode, and override justification', () => {
+  test('FMES export visibly separates automatic values, mode, and override justification', () => {
     const value = richAnalysis();
     const workbook = SE.storage.ExcelExport.buildWorkbook(value);
-    const rows = XLSX.utils.sheet_to_json(workbook.Sheets.FMES);
-    const overridden = rows.find((row) => row.CalculationMode === 'OVERRIDDEN');
+    const { table } = compactTable(workbook, 'FMES', 'FMES Key');
+    const overridden = table.records.find((row) => row.values['Calculation Mode'] === 'OVERRIDDEN');
     assert.ok(overridden);
-    assert.equal(overridden.CalculatedLambda, '3E-6');
-    assert.equal(overridden.AppliedLambda, '2.5E-6');
-    assert.equal(overridden.OverrideLambda, '2.5E-6');
-    assert.equal(overridden.OverrideJustification, 'Demonstration engineering justification');
+    assert.equal(overridden.values['Calculated Lambda (automatic)'], '3E-6');
+    assert.equal(overridden.values['Applied Lambda (automatic)'], '2.5E-6');
+    assert.equal(overridden.values['Override Lambda'], '2.5E-6');
+    assert.equal(overridden.values['Override Justification'], 'Demonstration engineering justification');
+  });
+
+  test('Identical imports have no differences and edits report exact cells with Excel and database values', async () => {
+    const local = richAnalysis();
+    const identical = SE.storage.ExcelImport.importWorkbook(await SE.storage.ExcelExport.exportArrayBuffer(local));
+    assert.deepEqual(SE.storage.ConflictManager.differences(local, identical), []);
+    const changed = SE.util.clone(local);
+    changed.failureModes[0].title = 'Changed in Excel';
+    const effect = changed.failureEffects.find((item) => item.failureModeKey === changed.failureModes[0].key && item.configurationKey === changed.configurations[0].key);
+    effect.detection = 'Excel detection changed';
+    const changedWorkbook = XLSX.read(await SE.storage.ExcelExport.exportArrayBuffer(changed), { type: 'array' });
+    const changedSheet = changedWorkbook.Sheets.FMEA;
+    const { table: changedTable } = compactTable(changedWorkbook, 'FMEA', 'Failure Mode Key');
+    const newOwner = changed.equipment.find((equipment) => equipment.key !== changed.failureModes[0].equipmentKey);
+    setCell(changedSheet, changedTable.records[0].cells['Owning Equipment ID'].cell, newOwner.id);
+    const imported = SE.storage.ExcelImport.importWorkbook(XLSX.write(changedWorkbook, { type: 'array', bookType: 'xlsx' }));
+    assert.equal(imported.failureModes[0].equipmentKey, newOwner.key);
+    const differences = SE.storage.ConflictManager.differences(local, imported);
+    const title = differences.find((item) => item.recordType === 'failureModes' && item.field === 'title');
+    assert.ok(title);
+    assert.equal(title.localValue, local.failureModes[0].title);
+    assert.equal(title.importedValue, 'Changed in Excel');
+    assert.equal(title.source.sheet, 'FMEA');
+    assert.match(title.source.cell, /^[A-Z]+[0-9]+$/);
+    assert.equal(title.source.header, 'Title');
+    const owner = differences.find((item) => item.recordType === 'failureModes' && item.field === 'equipmentKey');
+    assert.ok(owner);
+    assert.equal(owner.importedValue, newOwner.id);
+    assert.equal(owner.source.header, 'Owning Equipment ID');
+    const detection = differences.find((item) => item.recordType === 'failureEffects' && item.field === 'detection');
+    assert.ok(detection);
+    assert.equal(detection.source.header, 'GEN — Detection');
+    assert.equal(detection.localValue, local.failureEffects.find((item) => item.key === effect.key).detection);
+    assert.equal(detection.importedValue, 'Excel detection changed');
+  });
+
+  test('A new configuration and its own records merge automatically when all common data is unchanged', async () => {
+    const local = richAnalysis();
+    const changed = SE.util.clone(local);
+    SE.model.Configuration.duplicate(changed, changed.configurations[0].key, 'COPY');
+    const imported = SE.storage.ExcelImport.importWorkbook(await SE.storage.ExcelExport.exportArrayBuffer(changed));
+    const database = databaseWith(SE.util.clone(local));
+    const plan = SE.storage.ConflictManager.planImport(database, imported);
+    assert.equal(plan.canMerge, true);
+    assert.equal(plan.commonDifferences.length, 0);
+    assert.deepEqual(plan.newConfigurations.map((configuration) => configuration.id), ['COPY']);
+    const result = SE.storage.ConflictManager.applyToDraft(database, imported, 'mergeConfigurations');
+    assert.equal(result.changed, true);
+    assert.deepEqual(result.configurations, ['COPY']);
+    const merged = database.analyses[0];
+    assert.equal(merged.configurations.length, local.configurations.length + 1);
+    assert.equal(merged.workingConfigurationKey, local.workingConfigurationKey);
+    ['functions', 'equipment', 'functionEquipmentLinks', 'failureModes', 'failureModeFunctionLinks', 'customParameters', 'severityScale', 'probabilityScale'].forEach((collection) => assert.deepEqual(merged[collection], local[collection], collection));
+    assert.deepEqual(merged.configurations.filter((configuration) => configuration.id !== 'COPY'), local.configurations);
+    assert.deepEqual(merged.failureEffects.filter((effect) => local.failureEffects.some((item) => item.key === effect.key)), local.failureEffects);
+    assert.equal(merged.failureModes.length, local.failureModes.length);
+    assert.ok(merged.history.some((entry) => entry.operation === 'XLSXConfigurationsMerged'));
+    assert.equal(SE.Validation.validateDatabase(database), true);
+  });
+
+  test('Common evolution blocks automatic configuration merge and leaves local data untouched', async () => {
+    const local = richAnalysis();
+    const changed = duplicatedAnalysis();
+    changed.failureModes[0].title = 'Common title changed';
+    const imported = SE.storage.ExcelImport.importWorkbook(await SE.storage.ExcelExport.exportArrayBuffer(changed));
+    const database = databaseWith(SE.util.clone(local));
+    const before = JSON.stringify(database);
+    const plan = SE.storage.ConflictManager.planImport(database, imported);
+    assert.equal(plan.canMerge, false);
+    assert.ok(plan.commonDifferences.some((item) => item.field === 'title' && item.source && item.source.cell));
+    assert.throws(() => SE.storage.ConflictManager.applyToDraft(database, imported, 'mergeConfigurations'), /common engineering data has changed/);
+    assert.equal(JSON.stringify(database), before);
+    const kept = SE.storage.ConflictManager.applyToDraft(database, imported, 'keepLocal');
+    assert.equal(kept.changed, false);
+    assert.equal(JSON.stringify(database), before);
+  });
+
+  test('Common history evolution also blocks automatic configuration merge', async () => {
+    const local = richAnalysis();
+    const changed = duplicatedAnalysis();
+    SE.services.History.record(changed, { recordType: 'Function', recordKey: changed.functions[0].key, recordId: changed.functions[0].id, operation: 'CommonEngineeringReview', previousValue: 'Local review', newValue: 'Excel review' });
+    const imported = SE.storage.ExcelImport.importWorkbook(await SE.storage.ExcelExport.exportArrayBuffer(changed));
+    const database = databaseWith(SE.util.clone(local));
+    const before = JSON.stringify(database);
+    const plan = SE.storage.ConflictManager.planImport(database, imported);
+    assert.equal(plan.canMerge, false);
+    assert.ok(plan.commonDifferences.some((item) => item.recordType === 'history' && item.changeType === 'added' && String(item.importedValue).includes('CommonEngineeringReview')));
+    assert.throws(() => SE.storage.ConflictManager.applyToDraft(database, imported, 'mergeConfigurations'), /common engineering data has changed/);
+    assert.equal(JSON.stringify(database), before);
+  });
+
+  test('A configuration added only through new Excel effect columns is detected and merged safely', () => {
+    const local = richAnalysis();
+    const workbook = SE.storage.ExcelExport.buildWorkbook(local);
+    const sheet = workbook.Sheets.FMEA;
+    const { table } = compactTable(workbook, 'FMEA', 'Failure Mode Key');
+    const descriptors = Compact.effectColumns('GEN', SE.model.Parameters.definitions(local, 'configurationEffect', true));
+    const range = XLSX.utils.decode_range(sheet['!ref']);
+    const startColumn = range.e.c + 1;
+    descriptors.forEach((descriptor, index) => {
+      const sourceColumn = table.headerCells[descriptor.label].column;
+      const targetColumn = startColumn + index;
+      const rows = [table.headerRow, ...table.records.map((row) => row.row)];
+      rows.forEach((row) => {
+        const source = sheet[XLSX.utils.encode_cell({ r: row, c: sourceColumn })];
+        if (!source) return;
+        const targetAddress = XLSX.utils.encode_cell({ r: row, c: targetColumn });
+        const raw = source.w === undefined ? source.v : source.w;
+        if (row === table.headerRow) {
+          setCell(sheet, targetAddress, descriptor.label.replace(/^GEN — /, 'NEW — '));
+          return;
+        }
+        const clear = ['key', 'configurationKey', 'createdAt', 'modifiedAt'].includes(descriptor.field);
+        setCell(sheet, targetAddress, clear ? '' : raw);
+      });
+    });
+    sheet['!ref'] = XLSX.utils.encode_range({ s: range.s, e: { r: range.e.r, c: startColumn + descriptors.length - 1 } });
+    const imported = SE.storage.ExcelImport.importWorkbook(XLSX.write(workbook, { type: 'array', bookType: 'xlsx' }));
+    const configuration = imported.configurations.find((item) => item.id === 'NEW');
+    assert.ok(configuration);
+    assert.equal(imported.failureEffects.filter((effect) => effect.configurationKey === configuration.key).length, local.failureModes.length);
+    const database = databaseWith(SE.util.clone(local));
+    const plan = SE.storage.ConflictManager.planImport(database, imported);
+    assert.equal(plan.canMerge, true);
+    assert.equal(plan.commonDifferences.length, 0);
+    SE.storage.ConflictManager.applyToDraft(database, imported, 'mergeConfigurations');
+    assert.ok(database.analyses[0].configurations.some((item) => item.id === 'NEW'));
+    assert.equal(SE.Validation.validateDatabase(database), true);
   });
 
   test('Imported workbook conflict is detected by immutable key or engineering ID', async () => {
     const { source, data } = await exported();
     const imported = SE.storage.ExcelImport.importWorkbook(data);
-    const database = { schema: 'SafetyEngineeringDatabase', schemaVersion: 1, databaseMetadata: { databaseId: 'db' }, analyses: [source] };
+    const database = databaseWith(source);
     assert.equal(SE.storage.ConflictManager.conflictingAnalysis(database, imported).key, source.key);
     imported.key = SE.util.uid('analysis');
     assert.equal(SE.storage.ConflictManager.conflictingAnalysis(database, imported).key, source.key);
   });
 
-  test('Independent openpyxl reader validates workbook structure and formatting', async () => {
+  test('Independent openpyxl reader validates compact workbook structure and formatting', async () => {
     const { data } = await exported();
     const temporary = path.join(os.tmpdir(), `safety-engineering-${process.pid}.xlsx`);
     fs.writeFileSync(temporary, Buffer.from(data));
@@ -134,19 +353,23 @@ module.exports = (test) => {
       const result = spawnSync('python3', [path.join(root, 'tests', 'verify_xlsx.py'), temporary], { encoding: 'utf8' });
       if (result.status === 77) return 'BLOCKED';
       assert.equal(result.status, 0, result.stderr || result.stdout);
-      assert.equal(JSON.parse(result.stdout).status, 'PASS');
+      const report = JSON.parse(result.stdout);
+      assert.equal(report.status, 'PASS');
+      assert.equal(report.sheets, 2);
     } finally {
       fs.rmSync(temporary, { force: true });
     }
   });
 
-  test('Demonstration JSON and XLSX artifacts are present and reimportable', () => {
+  test('Demonstration JSON and compact XLSX artifacts are present and reimportable', () => {
     const jsonPath = path.join(root, 'examples', 'Demonstration_Analysis.json');
     const xlsxPath = path.join(root, 'examples', 'Demonstration_Analysis.xlsx');
     assert.ok(fs.existsSync(jsonPath), 'Demonstration JSON missing');
     assert.ok(fs.existsSync(xlsxPath), 'Demonstration XLSX missing');
     const database = SE.storage.DatabaseMigration.deserialize(fs.readFileSync(jsonPath, 'utf8'));
     assert.equal(database.analyses[0].id, 'DEMO-001');
+    const workbook = XLSX.read(fs.readFileSync(xlsxPath), { type: 'array' });
+    assert.deepEqual(workbook.SheetNames, ['FMEA', 'FMES']);
     const imported = SE.storage.ExcelImport.importWorkbook(fs.readFileSync(xlsxPath));
     assert.equal(imported.id, 'DEMO-001');
     assert.ok(imported.fmes.some((fmes) => fmes.lambdaMode === 'override'));
