@@ -1,8 +1,8 @@
 # Functional Verification Report
 
-Generated: 2026-12-30T15:02:55.397Z
+Generated: 2026-12-30T18:28:37.524Z
 
-Automated result summary: **112 PASS**, **0 FAIL**, **3 BLOCKED**, **0 NOT TESTED**.
+Automated result summary: **126 PASS**, **0 FAIL**, **3 BLOCKED**, **0 NOT TESTED**.
 
 **Formal acceptance status: BLOCKED pending target Microsoft Edge, desktop Excel, and interactive file-permission checks. This delivery is not represented as formally accepted.**
 
@@ -15,6 +15,9 @@ Automated engineering, UI, persistence-simulation, and independent XLSX checks p
 | Multiple analyses with independent records and histories | **PASS** | Model, UI draft, JSON save/reopen, and regression tests pass. |
 | Recursive function and equipment hierarchies | **PASS** | Suffix creation, arbitrary depth, moves, and cycle-prevention tests pass. |
 | Bidirectional many-to-many function/equipment attachments | **PASS** | Model and actual editor workflow tests pass. |
+| Equipment-aware failure-mode functions and save-and-new | **PASS** | Default equipment functions, atomic add/remove behavior, omitted owner selector, and repeated creation pass in model and actual UI tests. |
+| Tree context menus and drag-and-drop | **PASS** | Actual UI tests cover scoped creation, inactivation, restore/delete/empty actions, moves, cycle rejection, and expansion preservation; native pointer ergonomics remain blocked. |
+| Safeguarded permanent deletion | **PASS** | Impact plans, owned dependents, active-reference blockers, atomic rollback, retained audit history, and ID sequences pass in service and UI tests. |
 | One reusable FMEA table in all three contexts | **PASS** | UI comparison confirms identical columns and context-specific row filters. |
 | Working configuration selection and configuration-specific effects | **PASS** | Model and UI switching/editing tests pass. |
 | Dynamic custom parameters and column display | **PASS** | All data types, preservation, dynamic columns, and manager UI tests pass. |
@@ -27,7 +30,7 @@ Automated engineering, UI, persistence-simulation, and independent XLSX checks p
 | Desktop Excel opening without repair warning | **BLOCKED** | Desktop Microsoft Excel is unavailable in the sandbox. |
 | XLSX round-trip engineering-data preservation | **PASS** | Keys, relationships, custom values, memberships, full-precision Lambda, overrides, inactive records, and history pass. |
 | Cell-level import review and controlled new-configuration merge | **PASS** | Exact source cells, Excel/local values, automatic merge with unchanged common data, and blocked merge on common edits pass in model and actual UI tests. |
-| Automated mandatory non-regression suites | **PASS** | 112 automated checks pass with no failures. |
+| Automated mandatory non-regression suites | **PASS** | 126 automated checks pass with no failures. |
 | Complete ZIP runs directly in target Microsoft Edge | **BLOCKED** | ZIP content is inspected, but direct target Edge execution requires the manual acceptance checklist. |
 
 ## Test suite inventory
@@ -36,11 +39,12 @@ Automated engineering, UI, persistence-simulation, and independent XLSX checks p
 |---|---:|
 | model | 10 |
 | hierarchy | 12 |
-| fmea | 12 |
+| fmea | 14 |
 | fmes | 15 |
 | database | 16 |
+| permanent-deletion | 7 |
 | excel | 15 |
-| ui | 22 |
+| ui | 27 |
 | regression | 10 |
 
 See `reports/Non-Regression-Report.md` for every individual result and `docs/known-limitations.md` for residual risks.

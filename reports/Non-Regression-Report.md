@@ -1,8 +1,8 @@
 # Non-Regression Report
 
-Generated: 2026-12-30T15:02:45.298Z
+Generated: 2026-12-30T18:28:37.130Z
 
-Automated tests executed: 112. Results: **112 PASS**, **0 FAIL**, **3 BLOCKED**, **0 NOT TESTED**.
+Automated tests executed: 126. Results: **126 PASS**, **0 FAIL**, **3 BLOCKED**, **0 NOT TESTED**.
 
 No complete non-regression claim is made for blocked interactive checks.
 
@@ -41,6 +41,8 @@ No complete non-regression claim is made for blocked interactive checks.
 | fmea | Dynamic custom parameters add table columns and retain editable values | **PASS** | Executed successfully |
 | fmea | Severity and probability assessments use scale keys rather than unrestricted text | **PASS** | Executed successfully |
 | fmea | Attached functions are references displayed in the unified row | **PASS** | Executed successfully |
+| fmea | Failure-mode creation defaults to active functions associated with the owning equipment | **PASS** | Executed successfully |
+| fmea | Adding a failure-mode function also attaches equipment and removal preserves that shared association | **PASS** | Executed successfully |
 | fmea | Lambda unit comes from analysis metadata and is not assumed | **PASS** | Executed successfully |
 | fmes | FMES creation stores configuration, scope, and immutable identity | **PASS** | Executed successfully |
 | fmes | Automatic FMES Lambda sums active contributors using the specification example | **PASS** | Executed successfully |
@@ -73,6 +75,13 @@ No complete non-regression claim is made for blocked interactive checks.
 | database | Separate import assigns a unique analysis ID and preserves a valid independent key graph | **PASS** | Executed successfully |
 | database | Record-key-only collisions are detected even when analysis ID and key differ | **PASS** | Executed successfully |
 | database | Database validation rejects duplicate immutable record keys across analyses | **PASS** | Executed successfully |
+| permanent-deletion | Permanent deletion removes an inactive failure mode and owned dependents while retaining audit history and sequence | **PASS** | Executed successfully |
+| permanent-deletion | Active independent references block permanent deletion and the transaction rolls back | **PASS** | Executed successfully |
+| permanent-deletion | Permanent function deletion includes inactive descendants | **PASS** | Executed successfully |
+| permanent-deletion | An active child blocks deletion of an inactive parent | **PASS** | Executed successfully |
+| permanent-deletion | Empty Inactive Records purges eligible records and preserves active engineering data | **PASS** | Executed successfully |
+| permanent-deletion | Empty Inactive Records blocks active assessments that use an inactive scale level | **PASS** | Executed successfully |
+| permanent-deletion | Permanent deletion requires an inactive root record | **PASS** | Executed successfully |
 | excel | Workbook contains exactly two human-readable controlled worksheets | **PASS** | Executed successfully |
 | excel | XLSX package is well-formed with frozen main headers, filters, widths, hidden technical columns, and wrapped styling | **PASS** | Executed successfully |
 | excel | Two-sheet round-trip preserves every collection, multiple configurations, inactive records, overrides, and history | **PASS** | Executed successfully |
@@ -110,6 +119,11 @@ No complete non-regression claim is made for blocked interactive checks.
 | ui | Compact import review shows exact Excel cells beside local database values | **PASS** | Executed successfully |
 | ui | Actual UI import automatically adds a new configuration only when common data is unchanged | **PASS** | Executed successfully |
 | ui | Actual UI import prompts with cell differences and does not merge when common data changed | **PASS** | Executed successfully |
+| ui | Failure-mode editor uses equipment functions, edits both link types correctly, and saves then creates another | **PASS** | Executed successfully |
+| ui | Tree context menus create functions, equipment, and failure modes at the selected scope | **PASS** | Executed successfully |
+| ui | Tree context menus exclude container inactivation and support restore, delete, and empty inactive | **PASS** | Executed successfully |
+| ui | Tree drag-and-drop reorganizes functions, equipment, and failure modes and rejects cycles | **PASS** | Executed successfully |
+| ui | Analysis context menu supports status restoration and confirmed permanent deletion | **PASS** | Executed successfully |
 | regression | Regression — Analysis: create, open multiple, switch, save, and reopen | **PASS** | Executed successfully |
 | regression | Regression — Functions: create, subfunction, move, attach, remove, inactivate, reactivate | **PASS** | Executed successfully |
 | regression | Regression — Equipment: create, sub-equipment, move, attach, failure modes, inactivate | **PASS** | Executed successfully |

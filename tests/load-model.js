@@ -4,7 +4,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 
 for (const file of ['utils', 'events', 'state', 'validation', 'transactions']) require(path.join(root, 'js', 'core', `${file}.js`));
-for (const file of ['history-service', 'hierarchy-service', 'fmes-calculation', 'lifecycle-service', 'integrity-service']) require(path.join(root, 'js', 'services', `${file}.js`));
+for (const file of ['history-service', 'hierarchy-service', 'fmes-calculation', 'lifecycle-service', 'permanent-deletion-service', 'integrity-service']) require(path.join(root, 'js', 'services', `${file}.js`));
 for (const file of ['parameters', 'configurations', 'analysis', 'relationships', 'functions', 'equipment', 'failure-effects', 'failure-modes', 'fmes']) require(path.join(root, 'js', 'model', `${file}.js`));
 for (const file of ['database-migration', 'local-database', 'excel-compact-common', 'excel-compact-export', 'excel-compact-import', 'excel-export', 'excel-import', 'conflict-manager']) require(path.join(root, 'js', 'storage', `${file}.js`));
 for (const file of ['dialogs', 'editor-common', 'fmea-table', 'fmes-table']) require(path.join(root, 'js', 'ui', `${file}.js`));

@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { createUi, setControl, submit, click, waitFor } = require('./ui-harness');
+const { createUi, setControl, submit, click, rightClick, dragAndDrop, waitFor } = require('./ui-harness');
 
 async function withUi(fn) {
   const dom = await createUi();
@@ -51,6 +51,28 @@ async function createSingleFailureMode(window) {
   return { analysis, equipment: analysis.equipment[0], failureMode: analysis.failureModes[0] };
 }
 
+function seedTree(window) {
+  const SE = window.SE;
+  const key = SE.App.commitDatabase('SeedTree', (database) => {
+    const value = SE.model.Analysis.create({ id: 'TREE-001', name: 'Tree Workflow', lambdaUnit: 'failures per operating hour' });
+    database.analyses.push(value);
+    return value.key;
+  });
+  SE.State.selectAnalysis(key);
+  const analysis = SE.App.currentAnalysis();
+  const firstFunction = SE.model.Functions.create(analysis, { id: 'EF-001', title: 'First function' });
+  const secondFunction = SE.model.Functions.create(analysis, { id: 'EF-002', title: 'Second function' });
+  const childFunction = SE.model.Functions.createSubfunction(analysis, firstFunction.key, '01', { title: 'Child function' });
+  const firstEquipment = SE.model.Equipment.create(analysis, { id: 'EQ-001', title: 'First equipment' });
+  const secondEquipment = SE.model.Equipment.create(analysis, { id: 'EQ-002', title: 'Second equipment' });
+  const childEquipment = SE.model.Equipment.createSubEquipment(analysis, firstEquipment.key, '01', { title: 'Child equipment' });
+  SE.model.Relationships.attachFunctionEquipment(analysis, firstFunction.key, firstEquipment.key);
+  const failureMode = SE.model.FailureModes.create(analysis, { equipmentKey: childEquipment.key, title: 'Tree failure', lambda: '1.0E-6' });
+  SE.App.explorer.expandAnalysis(key);
+  SE.App.renderAll();
+  return { analysis, firstFunction, secondFunction, childFunction, firstEquipment, secondEquipment, childEquipment, failureMode };
+}
+
 module.exports = (test) => {
   test('Application branding, offline shell, and all primary toolbar buttons render', () => withUi(async (window) => {
     const text = window.document.documentElement.outerHTML;
@@ -93,7 +115,7 @@ module.exports = (test) => {
     analysis = SE.App.currentAnalysis();
     assert.equal(analysis.functionEquipmentLinks.length, 1);
     await click(window, '[data-action="new-failure-mode"]');
-    setControl(window, 'title', 'Valve stuck closed'); setControl(window, 'lambda', '1.0E-6'); setControl(window, 'functionKeys', [fn.key]);
+    setControl(window, 'title', 'Valve stuck closed'); setControl(window, 'lambda', '1.0E-6');
     await submit(window, '#dialog-form');
     analysis = SE.App.currentAnalysis();
     const failureMode = analysis.failureModes[0];
@@ -545,5 +567,176 @@ module.exports = (test) => {
     assert.equal(JSON.stringify(SE.state.database), before);
     await click(window, '[data-import-choice="keepLocal"]');
     assert.equal(JSON.stringify(SE.state.database), before);
+  }));
+
+  test('Failure-mode editor uses equipment functions, edits both link types correctly, and saves then creates another', () => withUi(async (window) => {
+    const SE = window.SE;
+    const { equipment, failureMode } = await createSingleFailureMode(window);
+    let current = SE.App.currentAnalysis();
+    const firstFunction = SE.model.Functions.create(current, { id: 'EF-001', title: 'Equipment function' });
+    const secondFunction = SE.model.Functions.create(current, { id: 'EF-002', title: 'Additional function' });
+    SE.model.Relationships.attachFunctionEquipment(current, firstFunction.key, equipment.key);
+    SE.App.selectRecord('failureModeRecord', failureMode.key, current.key);
+    assert.equal(window.document.querySelector('#failure-mode-editor [name="equipmentKey"]'), null);
+    assert.match(window.document.querySelector('.record-references').textContent, /EF-001 — Equipment function/);
+    let select = window.document.getElementById('failure-mode-function-select');
+    select.value = firstFunction.key;
+    await click(window, '#failure-mode-function-add');
+    current = SE.App.currentAnalysis();
+    assert.equal(SE.model.Relationships.functionsForFailureMode(current, failureMode.key).length, 1);
+    assert.equal(SE.model.Relationships.functionsForEquipment(current, equipment.key).length, 1);
+    select = window.document.getElementById('failure-mode-function-select');
+    select.value = secondFunction.key;
+    await click(window, '#failure-mode-function-add');
+    current = SE.App.currentAnalysis();
+    assert.equal(SE.model.Relationships.functionsForFailureMode(current, failureMode.key).length, 2);
+    assert.equal(SE.model.Relationships.functionsForEquipment(current, equipment.key).length, 2);
+    await click(window, `[data-association-remove="${firstFunction.key}"]`);
+    current = SE.App.currentAnalysis();
+    assert.equal(SE.model.Relationships.functionsForFailureMode(current, failureMode.key).map((fn) => fn.key).join(','), secondFunction.key);
+    assert.equal(SE.model.Relationships.functionsForEquipment(current, equipment.key).length, 2);
+    setControl(window, 'title', 'Updated first failure');
+    await click(window, '[data-save-and-new-failure-mode]');
+    assert.match(window.document.getElementById('dialog-title').textContent, /FM-0002/);
+    assert.equal(SE.App.currentAnalysis().failureModes[0].title, 'Updated first failure');
+    setControl(window, 'title', 'Second failure');
+    setControl(window, 'lambda', '2.0E-6');
+    await submit(window, '#dialog-form');
+    await waitFor(window, () => SE.App.currentAnalysis().failureModes.length === 2);
+    current = SE.App.currentAnalysis();
+    const second = current.failureModes[1];
+    assert.equal(second.equipmentKey, equipment.key);
+    assert.equal(SE.model.Relationships.functionsForFailureMode(current, second.key).length, 2);
+    assert.equal(SE.model.Relationships.functionsForFailureMode(current, failureMode.key).map((fn) => fn.key).join(','), secondFunction.key);
+  }));
+
+  test('Tree context menus create functions, equipment, and failure modes at the selected scope', () => withUi(async (window) => {
+    const SE = window.SE;
+    const tree = seedTree(window);
+    await rightClick(window, '[data-record-type="functionsList"]');
+    await click(window, '[data-tree-action="new-function"]');
+    setControl(window, 'id', 'EF-003'); setControl(window, 'title', 'Context function');
+    await submit(window, '#dialog-form');
+    await waitFor(window, () => SE.App.currentAnalysis().functions.some((fn) => fn.id === 'EF-003'));
+    await rightClick(window, `[data-node-id="function:${tree.secondFunction.key}"][data-reference="false"]`);
+    await click(window, '[data-tree-action="new-subfunction"]');
+    setControl(window, 'suffix', '02'); setControl(window, 'title', 'Context subfunction');
+    await submit(window, '#dialog-form');
+    await waitFor(window, () => SE.App.currentAnalysis().functions.some((fn) => fn.id === 'EF-002.02'));
+    await rightClick(window, '[data-record-type="equipmentList"]');
+    await click(window, '[data-tree-action="new-equipment"]');
+    setControl(window, 'id', 'EQ-003'); setControl(window, 'title', 'Context equipment');
+    await submit(window, '#dialog-form');
+    await waitFor(window, () => SE.App.currentAnalysis().equipment.some((item) => item.id === 'EQ-003'));
+    await rightClick(window, `[data-node-id="equipment:${tree.firstEquipment.key}"][data-reference="false"]`);
+    await click(window, '[data-tree-action="new-subequipment"]');
+    setControl(window, 'suffix', '02'); setControl(window, 'title', 'Context sub-equipment');
+    await submit(window, '#dialog-form');
+    await waitFor(window, () => SE.App.currentAnalysis().equipment.some((item) => item.id === 'EQ-001.02'));
+    await rightClick(window, `[data-record-type="failureModeGroup"][data-owner-key="${tree.childEquipment.key}"]`);
+    await click(window, '[data-tree-action="new-failure-mode"]');
+    setControl(window, 'title', 'Group failure'); setControl(window, 'lambda', '2.0E-6');
+    await submit(window, '#dialog-form');
+    await waitFor(window, () => SE.App.currentAnalysis().failureModes.some((fm) => fm.title === 'Group failure'));
+    assert.equal(SE.App.currentAnalysis().failureModes.find((fm) => fm.title === 'Group failure').equipmentKey, tree.childEquipment.key);
+    await rightClick(window, `[data-node-id="failure-mode:${tree.failureMode.key}"][data-reference="false"]`);
+    await click(window, '[data-tree-action="new-failure-mode"]');
+    setControl(window, 'title', 'Record failure'); setControl(window, 'lambda', '3.0E-6');
+    await submit(window, '#dialog-form');
+    await waitFor(window, () => SE.App.currentAnalysis().failureModes.some((fm) => fm.title === 'Record failure'));
+    assert.equal(SE.App.currentAnalysis().failureModes.find((fm) => fm.title === 'Record failure').equipmentKey, tree.childEquipment.key);
+    await rightClick(window, `[data-record-type="failureModeGroup"][data-owner-key="${tree.childEquipment.key}"]`);
+    await click(window, '[data-tree-action="inactivate-failure-mode-group"]');
+    await click(window, '[data-confirm-ok]');
+    await waitFor(window, () => SE.App.currentAnalysis().failureModes.filter((fm) => fm.equipmentKey === tree.childEquipment.key).every((fm) => fm.status === 'inactive'));
+  }));
+
+  test('Tree context menus exclude container inactivation and support restore, delete, and empty inactive', () => withUi(async (window) => {
+    const SE = window.SE;
+    const tree = seedTree(window);
+    await rightClick(window, '[data-record-type="allFmea"]');
+    assert.equal(window.document.getElementById('tree-context-menu').hidden, true);
+    await rightClick(window, '[data-record-type="functionsList"]');
+    assert.equal(window.document.querySelector('[data-tree-action="inactivate"]'), null);
+    SE.App.explorer.closeContextMenu();
+    await rightClick(window, `[data-node-id="failure-mode:${tree.failureMode.key}"][data-reference="false"]`);
+    await click(window, '[data-tree-action="inactivate"]');
+    await click(window, '[data-confirm-ok]');
+    await waitFor(window, () => SE.App.currentAnalysis().failureModes[0].status === 'inactive');
+    await rightClick(window, `[data-node-id="inactive:failure-mode:${tree.failureMode.key}"]`);
+    assert.ok(window.document.querySelector('[data-tree-action="reactivate"]'));
+    assert.ok(window.document.querySelector('[data-tree-action="delete-record"]'));
+    await click(window, '[data-tree-action="reactivate"]');
+    await submit(window, '#dialog-form');
+    await waitFor(window, () => SE.App.currentAnalysis().failureModes[0].status === 'active');
+    SE.services.Lifecycle.inactivate(SE.App.currentAnalysis(), 'failureMode', tree.failureMode.key);
+    SE.App.renderAll();
+    await rightClick(window, `[data-node-id="inactive:failure-mode:${tree.failureMode.key}"]`);
+    await click(window, '[data-tree-action="delete-record"]');
+    await click(window, '[data-confirm-ok]');
+    await waitFor(window, () => SE.App.currentAnalysis().failureModes.length === 0);
+    assert.ok(SE.App.currentAnalysis().history.some((entry) => entry.operation === 'PermanentDeletion'));
+    let current = SE.App.currentAnalysis();
+    const first = SE.model.FailureModes.create(current, { equipmentKey: tree.firstEquipment.key, title: 'Inactive one' });
+    const second = SE.model.FailureModes.create(current, { equipmentKey: tree.firstEquipment.key, title: 'Inactive two' });
+    SE.services.Lifecycle.inactivate(current, 'failureMode', first.key);
+    SE.services.Lifecycle.inactivate(current, 'failureMode', second.key);
+    SE.App.renderAll();
+    await rightClick(window, '[data-record-type="inactiveList"]');
+    await click(window, '[data-tree-action="empty-inactive"]');
+    await click(window, '[data-confirm-ok]');
+    await waitFor(window, () => SE.App.currentAnalysis().failureModes.length === 0);
+    current = SE.App.currentAnalysis();
+    assert.ok(current.functions.every((fn) => fn.status === 'active'));
+    assert.ok(current.equipment.every((item) => item.status === 'active'));
+    assert.equal(SE.Validation.validateAnalysis(current, null), true);
+  }));
+
+  test('Tree drag-and-drop reorganizes functions, equipment, and failure modes and rejects cycles', () => withUi(async (window) => {
+    const SE = window.SE;
+    const tree = seedTree(window);
+    await click(window, '#expand-all');
+    const expanded = new Set(SE.state.ui.expanded);
+    await dragAndDrop(window, `[data-node-id="function:${tree.childFunction.key}"][data-reference="false"]`, `[data-node-id="function:${tree.secondFunction.key}"][data-reference="false"]`);
+    let current = SE.App.currentAnalysis();
+    assert.equal(current.functions.find((fn) => fn.key === tree.childFunction.key).parentKey, tree.secondFunction.key);
+    assert.equal(current.functions.find((fn) => fn.key === tree.childFunction.key).id, tree.childFunction.id);
+    await dragAndDrop(window, `[data-node-id="function:${tree.secondFunction.key}"][data-reference="false"]`, '[data-record-type="functionsList"]');
+    current = SE.App.currentAnalysis();
+    assert.equal(current.functions.find((fn) => fn.key === tree.secondFunction.key).parentKey, null);
+    await dragAndDrop(window, `[data-node-id="equipment:${tree.childEquipment.key}"][data-reference="false"]`, `[data-node-id="equipment:${tree.secondEquipment.key}"][data-reference="false"]`);
+    current = SE.App.currentAnalysis();
+    assert.equal(current.equipment.find((item) => item.key === tree.childEquipment.key).parentKey, tree.secondEquipment.key);
+    await dragAndDrop(window, `[data-node-id="failure-mode:${tree.failureMode.key}"][data-reference="false"]`, `[data-node-id="equipment:${tree.firstEquipment.key}"][data-reference="false"]`);
+    current = SE.App.currentAnalysis();
+    assert.equal(current.failureModes[0].equipmentKey, tree.firstEquipment.key);
+    await dragAndDrop(window, `[data-node-id="function:${tree.secondFunction.key}"][data-reference="false"]`, `[data-node-id="function:${tree.childFunction.key}"][data-reference="false"]`);
+    current = SE.App.currentAnalysis();
+    assert.equal(current.functions.find((fn) => fn.key === tree.secondFunction.key).parentKey, null);
+    assert.match(window.document.getElementById('app-dialog').textContent, /Circular/);
+    expanded.forEach((key) => assert.ok(SE.state.ui.expanded.has(key)));
+  }));
+
+  test('Analysis context menu supports status restoration and confirmed permanent deletion', () => withUi(async (window) => {
+    const SE = window.SE;
+    const tree = seedTree(window);
+    await rightClick(window, '[data-record-type="analysis"]');
+    await click(window, '[data-tree-action="inactivate-analysis"]');
+    await click(window, '[data-confirm-ok]');
+    await waitFor(window, () => SE.App.currentAnalysis().status === 'inactive');
+    await rightClick(window, '[data-record-type="analysis"]');
+    await click(window, '[data-tree-action="reactivate-analysis"]');
+    await click(window, '[data-confirm-ok]');
+    await waitFor(window, () => SE.App.currentAnalysis().status === 'active');
+    await rightClick(window, '[data-record-type="analysis"]');
+    await click(window, '[data-tree-action="inactivate-analysis"]');
+    await click(window, '[data-confirm-ok]');
+    await waitFor(window, () => SE.App.currentAnalysis().status === 'inactive');
+    await rightClick(window, '[data-record-type="analysis"]');
+    await click(window, '[data-tree-action="delete-analysis"]');
+    await click(window, '[data-confirm-ok]');
+    await waitFor(window, () => SE.state.database.analyses.length === 0);
+    assert.equal(window.document.getElementById('workspace-title').textContent, 'Safety Engineering');
+    assert.equal(tree.analysis.key.length > 0, true);
   }));
 };

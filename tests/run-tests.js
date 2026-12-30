@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const suites = ['model-tests.js', 'hierarchy-tests.js', 'fmea-tests.js', 'fmes-tests.js', 'database-tests.js', 'excel-tests.js', 'ui-tests.js', 'regression-tests.js'];
+const suites = ['model-tests.js', 'hierarchy-tests.js', 'fmea-tests.js', 'fmes-tests.js', 'database-tests.js', 'permanent-deletion-tests.js', 'excel-tests.js', 'ui-tests.js', 'regression-tests.js'];
 const tests = [];
 
 for (const suite of suites) {

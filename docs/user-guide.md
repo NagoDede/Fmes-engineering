@@ -30,6 +30,16 @@ Use the twisty controls or **Expand all / Collapse all** to change branches. Exp
 
 Switching analyses or configurations preserves uncommitted form input in per-context workspace drafts. A successful form save replaces the saved form's draft with validated record values.
 
+Right-click tree records for contextual actions:
+
+- **Functions List** or a function: create a top-level function or subfunction.
+- **Equipment List** or equipment: create top-level equipment, sub-equipment, or a failure mode.
+- **Failure Modes** or a failure mode: create another failure mode for the same owner; the group also supports group inactivation.
+- Active functions, equipment, failure modes, FMES, and analyses: inactivate them. Container titles such as All FMEA Entries, Functions List, Equipment List, FMES, and Inactive Records are not inactivated.
+- Inactive records: restore selectively or delete permanently. **Inactive Records** itself offers **Empty Inactive Records Permanently**.
+
+Drag canonical function/equipment records onto another record or their list title to change parent. Drag a failure mode onto equipment or its Failure Modes group to change owner. Circular parents, inactive targets, reference-only tree copies, and invalid drops are rejected. Expansion state is preserved, and indentation/guides are kept compact.
+
 ## 3. Functions and equipment
 
 **Add Function** and **Add Equipment** in the main toolbar always create top-level records. They do not create analyses.
@@ -51,9 +61,14 @@ Circular parent relationships are rejected. Tree references point to the same re
 
 ## 4. Failure modes and FMEA tables
 
-Select equipment and choose **Add Failure Mode**. The ID is generated automatically as `FM-0001`, `FM-0002`, and so on. Sequences are analysis-specific and are not reused after inactivation.
+Select equipment and choose **Add Failure Mode**, or right-click equipment, its **Failure Modes** group, or an existing failure mode. The ID is generated automatically as `FM-0001`, `FM-0002`, and so on. Sequences are analysis-specific and are not reused after inactivation or permanent deletion.
 
-Each failure mode has exactly one owning equipment or sub-equipment record. It can contribute to several functions and several FMES records.
+Each failure mode has exactly one owning equipment or sub-equipment record. It can contribute to several functions and several FMES records. Creation defaults to the active functions already associated with the owning equipment. The editor shows those equipment-associated functions and provides explicit **Add** and **Remove** controls:
+
+- Adding a function attaches it to both the failure mode and the owning equipment in one transaction.
+- Removing a function only removes the failure-mode link; the shared equipment association is preserved.
+- The owner selector is omitted from the editor because ownership is established by the tree/context and can be changed by drag-and-drop.
+- **Save and Create New Failure Mode** saves the current record and assessment, then opens a new failure-mode dialog for the same equipment.
 
 Common fields include title, cause, owner, attached functions, Local Effects, Local Detection, Lambda, status, and custom parameters. Lambda accepts values such as `1.0E-6`, `2.5E-7`, and `3.0E-5`, and is stored numerically. Set the analysis's Lambda unit explicitly; the application does not assume one.
 
@@ -135,7 +150,7 @@ If inactivation leaves an FMES without a valid contributor, an established FMES 
 
 ## 8. Inactivation, reactivation, and history
 
-Records are logically inactivated rather than physically deleted by default.
+Records are logically inactivated rather than physically deleted by default. Permanent deletion is available only through an explicit confirmed action on an inactive record, the Inactive Records menu, or an inactive analysis.
 
 - Function inactivation includes descendants and relevant relationships, but does not inactivate attached equipment merely because of the attachment.
 - Equipment inactivation includes descendant equipment, owned failure modes, and relevant relationships.
@@ -144,6 +159,8 @@ Records are logically inactivated rather than physically deleted by default.
 Reactivation opens an impact preview with checkboxes. Only selected records are restored. Parent, ownership, and relationship prerequisites are validated. Reactivating equipment does not automatically restore every historical failure mode.
 
 History includes timestamp, record type/key/ID, operation, previous value, new value, and details. No author identity is fabricated when no authenticated identity exists.
+
+Permanent deletion first computes an impact plan. Inactive dependents and owned effects/custom values may be removed with the selected record, but active independent references block the entire operation atomically. Confirmation lists the planned records. Audit history and ID sequences are retained, so deleted engineering IDs are not reused. Analysis deletion requires a separate strong confirmation and removes the complete analysis.
 
 ## 9. XLSX exchange and conflicts
 

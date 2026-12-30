@@ -28,6 +28,7 @@ Immutable `key` values identify records. Engineering IDs such as `EF-001.01`, `E
 - `history-service.js` — timestamped previous/new-value history without fabricated authors.
 - `fmes-calculation.js` — active-contributor summation and calculated/applied/mode evaluation.
 - `integrity-service.js` — validation reporting for status and diagnostics.
+- `permanent-deletion-service.js` — reference-graph impact planning, active-reference blockers, atomic purge, and retained audit history/ID sequences.
 
 ### Storage
 
@@ -42,7 +43,9 @@ Immutable `key` values identify records. Engineering IDs such as `EF-001.01`, `E
 
 ### UI
 
-`explorer.js` renders reference nodes from the same model. `fmea-table.js` contains the shared `EngineeringTable` and the single `FmeaTable` implementation. `fmes-table.js` extends the shared grid. Editors and managers use common dialog and lifecycle helpers.
+`explorer.js` renders reference nodes from the same model and binds context menus, keyboard context actions, and validated drag-and-drop targets. Tree actions route through `App.handleTreeAction()` and `App.handleTreeDrop()` into the same model transactions as editor actions. `fmea-table.js` contains the shared `EngineeringTable` and the single `FmeaTable` implementation. `fmes-table.js` extends the shared grid. Editors and managers use common dialog and lifecycle helpers.
+
+`Relationships.attachFailureModeFunctionToEquipment()` is the single business rule for adding a function to a failure mode and its owner. `detachFailureModeFunction()` removes only the failure-mode link. `PermanentDeletion.planDeletion()` and `planEmpty()` build reference-graph plans before any mutation; active independent references block the plan, while owned effects/custom values are explicitly included in confirmation.
 
 ## Transaction contract
 

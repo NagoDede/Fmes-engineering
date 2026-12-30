@@ -120,6 +120,37 @@ module.exports = (test) => {
     assert.equal(value.functions.length, 1);
   });
 
+  test('Failure-mode creation defaults to active functions associated with the owning equipment', () => {
+    const value = analysis();
+    const first = SE.model.Functions.create(value, { id: 'EF-001', title: 'First' });
+    const second = SE.model.Functions.create(value, { id: 'EF-002', title: 'Second' });
+    const equipment = SE.model.Equipment.create(value, { id: 'EQ-001', title: 'Equipment' });
+    SE.model.Relationships.attachFunctionEquipment(value, first.key, equipment.key);
+    SE.model.Relationships.attachFunctionEquipment(value, second.key, equipment.key);
+    second.status = 'inactive';
+    const failureMode = SE.model.FailureModes.create(value, { equipmentKey: equipment.key, title: 'Default functions' });
+    assert.deepEqual(SE.model.Relationships.functionsForFailureMode(value, failureMode.key).map((fn) => fn.key), [first.key]);
+    const explicit = SE.model.FailureModes.create(value, { equipmentKey: equipment.key, title: 'Explicit empty', functionKeys: [] });
+    assert.equal(SE.model.Relationships.functionsForFailureMode(value, explicit.key).length, 0);
+  });
+
+  test('Adding a failure-mode function also attaches equipment and removal preserves that shared association', () => {
+    const value = analysis();
+    const fn = SE.model.Functions.create(value, { id: 'EF-001', title: 'Function' });
+    const equipment = SE.model.Equipment.create(value, { id: 'EQ-001', title: 'Equipment' });
+    const failureMode = SE.model.FailureModes.create(value, { equipmentKey: equipment.key, title: 'Failure', functionKeys: [] });
+    SE.model.Relationships.attachFailureModeFunctionToEquipment(value, failureMode.key, fn.key);
+    assert.equal(SE.model.Relationships.functionsForFailureMode(value, failureMode.key).length, 1);
+    assert.equal(SE.model.Relationships.functionsForEquipment(value, equipment.key).length, 1);
+    SE.model.Relationships.detachFailureModeFunction(value, failureMode.key, fn.key);
+    assert.equal(SE.model.Relationships.functionsForFailureMode(value, failureMode.key).length, 0);
+    assert.equal(SE.model.Relationships.functionsForEquipment(value, equipment.key).length, 1);
+    failureMode.status = 'inactive';
+    assert.throws(() => SE.model.Relationships.attachFailureModeFunctionToEquipment(value, failureMode.key, fn.key), /must be active/);
+    failureMode.status = 'active';
+    assert.equal(SE.Validation.validateAnalysis(value, null), true);
+  });
+
   test('Lambda unit comes from analysis metadata and is not assumed', () => {
     const { value } = setup();
     assert.equal(value.lambdaUnit, 'failures per operating hour');

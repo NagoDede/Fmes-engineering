@@ -18,6 +18,8 @@ To explore the demonstration workbook, select **Import XLSX** and choose `exampl
 - Multiple independent analyses with immutable internal keys and separate histories.
 - Recursive function and equipment hierarchies with circular-reference prevention.
 - Bidirectional many-to-many function/equipment attachments using normalized references.
+- Equipment-aware failure-mode function defaults and editing, with atomic add-to-failure-mode-and-equipment behavior and save-and-create-new.
+- Tree right-click creation/lifecycle menus, validated drag-and-drop reorganization, compact indentation, selective restore, and safeguarded permanent deletion.
 - Failure modes with exactly one equipment owner, analysis-specific automatic IDs, and scientific-notation Lambda values.
 - One reusable FMEA table for analysis-level, equipment-level, and individual-record views.
 - One working configuration per analysis, with configuration-specific effects, severity, probability, and custom values.
@@ -63,7 +65,7 @@ npm run generate:examples
 npm run build:zip
 ```
 
-The test runner executes model, hierarchy, FMEA, FMES, database, Excel, UI, and specification-level regression suites. It writes machine-readable and Markdown reports under `reports/`. The current delivery has 112 passing automated checks. Microsoft Edge interaction, desktop Excel opening, and interactive file-permission prompts are explicitly classified **BLOCKED** in this Linux sandbox; they are not claimed as verified. Independent XLSX validation with `openpyxl` is executed when available.
+The test runner executes model, hierarchy, FMEA, FMES, database, Excel, UI, and specification-level regression suites. It writes machine-readable and Markdown reports under `reports/`. The current delivery has 126 passing automated checks. Microsoft Edge interaction, desktop Excel opening, and interactive file-permission prompts are explicitly classified **BLOCKED** in this Linux sandbox; they are not claimed as verified. Independent XLSX validation with `openpyxl` is executed when available.
 
 ## Source layout
 

@@ -21,10 +21,16 @@ Complete this checklist in the target Microsoft Edge and Microsoft Excel environ
 - [ ] Move a function/equipment record; verify immutable key and engineering ID behavior.
 - [ ] Attach several functions to several equipment records from both editor sides.
 - [ ] Expand, collapse, search, resize, hide/show, reset, and keyboard-navigate the explorer.
+- [ ] Right-click Functions List/functions and Equipment List/equipment; create records at the selected scope.
+- [ ] Right-click Failure Modes/failure modes and create another failure mode for the same owner.
+- [ ] Drag functions/equipment to new parents or list titles and failure modes to new owners; verify cycle rejection and preserved expansion.
+- [ ] Verify compact indentation, context-menu positioning, native drag feedback, and keyboard context-menu access in Edge.
 
 ## FMEA and configurations
 
 - [ ] Create failure modes and verify automatic, non-reused IDs.
+- [ ] Verify equipment-function defaults, add/remove behavior, omitted owner selector, and Save and Create New Failure Mode.
+- [ ] Use Save and Create New Failure Mode repeatedly and verify owner/default functions and ID sequences.
 - [ ] Enter scientific-notation Lambda values and set the analysis Lambda unit.
 - [ ] Verify All FMEA Entries, equipment-only, Include sub-equipment, and individual-record views use identical columns.
 - [ ] Test sorting, filtering, column resizing/visibility, horizontal scrolling, and editing.
@@ -58,6 +64,9 @@ Complete this checklist in the target Microsoft Edge and Microsoft Excel environ
 - [ ] Reactivate equipment with only the root selected; verify historical failure modes remain inactive.
 - [ ] Use impact preview to selectively reactivate records and relationships.
 - [ ] Review creation, modification, parent, relationship, configuration, parameter, membership, override, and restoration history.
+- [ ] Right-click inactive records and restore selectively or delete permanently after reviewing the impact plan.
+- [ ] Empty Inactive Records and verify active references block unsafe purges, active data remains valid, and audit history/ID sequences are retained.
+- [ ] Inactivate/restore an analysis and confirm permanent analysis deletion only after explicit confirmation.
 
 ## XLSX exchange
 
