@@ -42,7 +42,11 @@
     customValues.forEach((item) => target.push(...item.values));
   }
 
-  function fmeaColumns(analysis) {
+  function automaticLabel(label, automatic) {
+    return automatic ? `${label} (automatic)` : label;
+  }
+
+  function fmeaColumns(analysis, automaticRelationships) {
     const columns = [
       { label: 'Failure Mode Key', hidden: true },
       { label: 'Failure Mode ID', hidden: false },
@@ -50,8 +54,8 @@
       { label: 'Cause', hidden: false },
       { label: 'Owning Equipment ID', hidden: false },
       { label: 'Owning Equipment Key', hidden: true },
-      { label: 'Attached Function IDs', hidden: false },
-      { label: 'Attached Function Keys', hidden: true },
+      { label: automaticLabel('Attached Function IDs', automaticRelationships), hidden: false },
+      { label: automaticLabel('Attached Function Keys', automaticRelationships), hidden: true },
       { label: 'Local Effects', hidden: false },
       { label: 'Local Detection', hidden: false },
       { label: 'Lambda', hidden: false },
@@ -80,35 +84,115 @@
 
   function appendSection(rows, layout, title, headers, data) {
     rows.push([]);
-    layout.sectionTitleRows.push(rows.length);
+    const titleRow = rows.length;
+    layout.sectionTitleRows.push(titleRow);
     rows.push([title]);
-    layout.headerRows.push(rows.length);
+    const headerRow = rows.length;
+    layout.headerRows.push(headerRow);
     rows.push(headers);
     data.forEach((row) => rows.push(row));
+    const dataEndRow = data.length ? rows.length - 1 : headerRow;
+    return { titleRow, headerRow, dataEndRow };
+  }
+
+  function relatedFmesKeys(analysis, failureModeKeys, directScope) {
+    const keys = new Set(analysis.fmes.filter(directScope).map((fmes) => fmes.key));
+    analysis.fmesMemberships.forEach((membership) => {
+      if (membership.status === 'active' && failureModeKeys.has(membership.failureModeKey)) keys.add(membership.fmesKey);
+    });
+    return keys;
+  }
+
+  function functionRelationshipValues(analysis, fn) {
+    const equipmentKeys = new Set(analysis.functionEquipmentLinks.filter((link) => link.functionKey === fn.key && link.status === 'active').map((link) => link.equipmentKey));
+    const failureModeKeys = new Set(analysis.failureModeFunctionLinks.filter((link) => link.functionKey === fn.key && link.status === 'active').map((link) => link.failureModeKey));
+    const fmesKeys = relatedFmesKeys(analysis, failureModeKeys, (fmes) => fmes.scopeType === 'function' && fmes.scopeKey === fn.key);
+    return [
+      list(Array.from(equipmentKeys).map((key) => idOf(analysis.equipment, key)).filter(Boolean)),
+      list(Array.from(failureModeKeys).map((key) => idOf(analysis.failureModes, key)).filter(Boolean)),
+      list(Array.from(fmesKeys).map((key) => idOf(analysis.fmes, key)).filter(Boolean))
+    ];
+  }
+
+  function equipmentRelationshipValues(analysis, equipment) {
+    const functionKeys = new Set(analysis.functionEquipmentLinks.filter((link) => link.equipmentKey === equipment.key && link.status === 'active').map((link) => link.functionKey));
+    const failureModeKeys = new Set(analysis.failureModes.filter((failureMode) => failureMode.equipmentKey === equipment.key).map((failureMode) => failureMode.key));
+    const fmesKeys = relatedFmesKeys(analysis, failureModeKeys, (fmes) => fmes.scopeType === 'equipment' && fmes.scopeKey === equipment.key);
+    return [
+      list(Array.from(functionKeys).map((key) => idOf(analysis.functions, key)).filter(Boolean)),
+      list(Array.from(failureModeKeys).map((key) => idOf(analysis.failureModes, key)).filter(Boolean)),
+      list(Array.from(fmesKeys).map((key) => idOf(analysis.fmes, key)).filter(Boolean))
+    ];
+  }
+
+  function functionColumns(analysis, automaticRelationships) {
+    const columns = [
+      { label: 'Function Key', hidden: true },
+      { label: 'Function ID', hidden: false },
+      { label: 'Title', hidden: false },
+      { label: 'Description', hidden: false },
+      { label: 'Parent Function ID', hidden: false },
+      { label: 'Parent Function Key', hidden: true },
+      { label: 'Status', hidden: false },
+      { label: 'Created At', hidden: true },
+      { label: 'Modified At', hidden: true }
+    ];
+    parameters(analysis, 'function').forEach((parameter) => columns.push(...common().customColumns(`Function Parameter: ${parameter.name}`, parameter)));
+    if (automaticRelationships) {
+      columns.push(
+        { label: 'Attached Equipment IDs (automatic)', hidden: false },
+        { label: 'Failure Mode IDs (automatic)', hidden: false },
+        { label: 'FMES IDs (automatic)', hidden: false }
+      );
+    }
+    return columns;
+  }
+
+  function functionValues(analysis, fn, automaticRelationships) {
+    const values = [fn.key, fn.id, fn.title, fn.description, idOf(analysis.functions, fn.parentKey), fn.parentKey || '', fn.status, fn.createdAt, fn.modifiedAt];
+    appendCustomValues(values, customValueColumns(analysis, 'function', 'function', fn.key, null, 'Function Parameter: '));
+    if (automaticRelationships) values.push(...functionRelationshipValues(analysis, fn));
+    return values;
+  }
+
+  function equipmentColumns(analysis, automaticRelationships) {
+    const columns = [
+      { label: 'Equipment Key', hidden: true },
+      { label: 'Equipment ID', hidden: false },
+      { label: 'Title', hidden: false },
+      { label: 'Description', hidden: false },
+      { label: 'Parent Equipment ID', hidden: false },
+      { label: 'Parent Equipment Key', hidden: true },
+      { label: 'Status', hidden: false },
+      { label: 'Created At', hidden: true },
+      { label: 'Modified At', hidden: true }
+    ];
+    parameters(analysis, 'equipment').forEach((parameter) => columns.push(...common().customColumns(`Equipment Parameter: ${parameter.name}`, parameter)));
+    if (automaticRelationships) {
+      columns.push(
+        { label: 'Attached Function IDs (automatic)', hidden: false },
+        { label: 'Failure Mode IDs (automatic)', hidden: false },
+        { label: 'FMES IDs (automatic)', hidden: false }
+      );
+    }
+    return columns;
+  }
+
+  function equipmentValues(analysis, equipment, automaticRelationships) {
+    const values = [equipment.key, equipment.id, equipment.title, equipment.description, idOf(analysis.equipment, equipment.parentKey), equipment.parentKey || '', equipment.status, equipment.createdAt, equipment.modifiedAt];
+    appendCustomValues(values, customValueColumns(analysis, 'equipment', 'equipment', equipment.key, null, 'Equipment Parameter: '));
+    if (automaticRelationships) values.push(...equipmentRelationshipValues(analysis, equipment));
+    return values;
   }
 
   function functionSection(analysis, rows, layout) {
-    const customParameters = parameters(analysis, 'function');
-    const headers = ['Function Key', 'Function ID', 'Title', 'Description', 'Parent Function ID', 'Parent Function Key', 'Status', 'Created At', 'Modified At'];
-    customParameters.forEach((parameter) => headers.push(...common().customColumns(`Function Parameter: ${parameter.name}`, parameter).map((column) => column.label)));
-    const data = analysis.functions.map((fn) => {
-      const values = [fn.key, fn.id, fn.title, fn.description, idOf(analysis.functions, fn.parentKey), fn.parentKey || '', fn.status, fn.createdAt, fn.modifiedAt];
-      appendCustomValues(values, customValueColumns(analysis, 'function', 'function', fn.key, null, 'Function Parameter: '));
-      return values;
-    });
-    appendSection(rows, layout, common().SECTIONS.functions, headers, data);
+    const columns = functionColumns(analysis, false);
+    return appendSection(rows, layout, common().SECTIONS.functions, columns.map((column) => column.label), analysis.functions.map((fn) => functionValues(analysis, fn, false)));
   }
 
   function equipmentSection(analysis, rows, layout) {
-    const customParameters = parameters(analysis, 'equipment');
-    const headers = ['Equipment Key', 'Equipment ID', 'Title', 'Description', 'Parent Equipment ID', 'Parent Equipment Key', 'Status', 'Created At', 'Modified At'];
-    customParameters.forEach((parameter) => headers.push(...common().customColumns(`Equipment Parameter: ${parameter.name}`, parameter).map((column) => column.label)));
-    const data = analysis.equipment.map((equipment) => {
-      const values = [equipment.key, equipment.id, equipment.title, equipment.description, idOf(analysis.equipment, equipment.parentKey), equipment.parentKey || '', equipment.status, equipment.createdAt, equipment.modifiedAt];
-      appendCustomValues(values, customValueColumns(analysis, 'equipment', 'equipment', equipment.key, null, 'Equipment Parameter: '));
-      return values;
-    });
-    appendSection(rows, layout, common().SECTIONS.equipment, headers, data);
+    const columns = equipmentColumns(analysis, false);
+    return appendSection(rows, layout, common().SECTIONS.equipment, columns.map((column) => column.label), analysis.equipment.map((equipment) => equipmentValues(analysis, equipment, false)));
   }
 
   function linkSections(analysis, rows, layout) {
@@ -120,23 +204,31 @@
       analysis.failureModeFunctionLinks.map((link) => [link.key, idOf(analysis.failureModes, link.failureModeKey), link.failureModeKey, idOf(analysis.functions, link.functionKey), link.functionKey, link.status, link.createdAt, link.modifiedAt]));
   }
 
-  function buildFmea(analysis) {
-    const XLSX = common().dependencies();
+  function analysisRows(analysis, schema, title, subtitle) {
     const working = find(analysis.configurations, analysis.workingConfigurationKey);
-    const rows = [
-      ['Safety Engineering — FMEA', 'One row per failure mode; configuration assessments are grouped in clearly labelled columns.'],
+    return [
+      [title, subtitle],
       ['Analysis ID', analysis.id, 'Analysis Key', analysis.key],
       ['Name', analysis.name, 'Revision', analysis.revision],
       ['Description', analysis.description, 'Lambda Unit', analysis.lambdaUnit],
       ['Working Configuration ID', working ? working.id : '', 'Working Configuration Key', analysis.workingConfigurationKey],
-      ['Analysis Status', analysis.status, 'Schema', common().SCHEMA],
+      ['Analysis Status', analysis.status, 'Schema', schema],
       ['Created At', analysis.createdAt, 'Modified At', analysis.modifiedAt],
       ['Next Failure Mode Number', analysis.nextFailureModeNumber, 'Next FMES Number', analysis.nextFmesNumber],
-      ['Editing Rule', 'Edit visible engineering cells. Technical key and timestamp columns are grouped and hidden by default; unhide them for audit or when adding records.'],
+      ['Editing Rule', 'Edit visible engineering cells. Technical key and timestamp columns are grouped and hidden by default; unhide them for audit or when adding records. Columns marked (automatic) are read-only traceability and are ignored on import.'],
       []
     ];
+  }
+
+  function buildFmea(analysis, options) {
+    const XLSX = common().dependencies();
+    const settings = options || {};
+    const schema = settings.schema || common().SCHEMA;
+    const includeReferences = settings.includeReferences !== false;
+    const automaticRelationships = settings.automaticRelationships === true;
+    const rows = analysisRows(analysis, schema, 'Safety Engineering — FMEA', 'One row per failure mode; configuration assessments are grouped in clearly labelled columns.');
     const layout = { headerRows: [], sectionTitleRows: [] };
-    const columns = fmeaColumns(analysis);
+    const columns = fmeaColumns(analysis, automaticRelationships);
     layout.headerRows.push(rows.length);
     const headerRow = rows.length;
     rows.push(columns.map((column) => column.label));
@@ -155,19 +247,22 @@
       rows.push(values);
     });
     const dataEndRow = analysis.failureModes.length ? rows.length - 1 : headerRow;
-    functionSection(analysis, rows, layout);
-    equipmentSection(analysis, rows, layout);
-    linkSections(analysis, rows, layout);
+    if (includeReferences) {
+      functionSection(analysis, rows, layout);
+      equipmentSection(analysis, rows, layout);
+      linkSections(analysis, rows, layout);
+    }
     const sheet = XLSX.utils.aoa_to_sheet(rows);
     return { sheet, layout, headerRow, dataEndRow, columns };
   }
 
-  function fmesColumns(analysis) {
+  function fmesColumns(analysis, automaticRelationships) {
     const columns = [
       { label: 'FMES Key', hidden: true }, { label: 'FMES ID', hidden: false }, { label: 'Title', hidden: false },
       { label: 'Cause', hidden: false }, { label: 'Configuration ID', hidden: false }, { label: 'Configuration Key', hidden: true },
       { label: 'Scope Type', hidden: false }, { label: 'Scope ID', hidden: false }, { label: 'Scope Key', hidden: true },
-      { label: 'Contributing Failure Mode IDs', hidden: false }, { label: 'Contributing Failure Mode Keys', hidden: true },
+      { label: automaticLabel('Contributing Failure Mode IDs', automaticRelationships), hidden: false },
+      { label: automaticLabel('Contributing Failure Mode Keys', automaticRelationships), hidden: true },
       { label: 'Local Effects', hidden: false }, { label: 'Local Detection', hidden: false },
       { label: 'Calculated Lambda (automatic)', hidden: false }, { label: 'Applied Lambda (automatic)', hidden: false },
       { label: 'Calculation Mode', hidden: false }, { label: 'Override Lambda', hidden: false },
@@ -189,24 +284,39 @@
     return idOf(fmes.scopeType === 'equipment' ? analysis.equipment : analysis.functions, fmes.scopeKey);
   }
 
-  function configurationSection(analysis, rows, layout) {
-    appendSection(rows, layout, common().SECTIONS.configurations,
-      ['Configuration Key', 'Configuration ID', 'Name', 'Description', 'Status', 'Created At', 'Modified At'],
+  function configurationColumns(hideTechnical) {
+    const hidden = hideTechnical !== false;
+    return [
+      { label: 'Configuration Key', hidden },
+      { label: 'Configuration ID', hidden: false },
+      { label: 'Name', hidden: false },
+      { label: 'Description', hidden: false },
+      { label: 'Status', hidden: false },
+      { label: 'Created At', hidden },
+      { label: 'Modified At', hidden }
+    ];
+  }
+
+  function configurationSection(analysis, rows, layout, hideTechnical) {
+    const columns = configurationColumns(hideTechnical);
+    const section = appendSection(rows, layout, common().SECTIONS.configurations,
+      columns.map((column) => column.label),
       analysis.configurations.map((configuration) => [configuration.key, configuration.id, configuration.name, configuration.description, configuration.status, configuration.createdAt, configuration.modifiedAt]));
+    return { ...section, columns };
   }
 
   function parameterSection(analysis, rows, layout) {
-    appendSection(rows, layout, common().SECTIONS.customParameters,
+    return appendSection(rows, layout, common().SECTIONS.customParameters,
       ['Parameter Key', 'Name', 'Data Type', 'Scope', 'Default Value', 'Mandatory', 'Status', 'Display Order', 'Options', 'Created At', 'Modified At'],
       analysis.customParameters.map((parameter) => [parameter.key, parameter.name, parameter.dataType, parameter.scope, common().parameterText(parameter.defaultValue), common().booleanText(parameter.mandatory), parameter.status, parameter.displayOrder, JSON.stringify(parameter.options || []), parameter.createdAt, parameter.modifiedAt]));
   }
 
   function scaleSection(analysis, rows, layout, collection, title, keyHeader) {
-    appendSection(rows, layout, title, [keyHeader, 'Label', 'Level', 'Description', 'Status'], analysis[collection].map((level) => [level.key, level.label, level.level, level.description || '', level.status]));
+    return appendSection(rows, layout, title, [keyHeader, 'Label', 'Level', 'Description', 'Status'], analysis[collection].map((level) => [level.key, level.label, level.level, level.description || '', level.status]));
   }
 
   function membershipSection(analysis, rows, layout) {
-    appendSection(rows, layout, common().SECTIONS.fmesMemberships,
+    return appendSection(rows, layout, common().SECTIONS.fmesMemberships,
       ['Membership Key', 'FMES ID', 'FMES Key', 'Configuration ID', 'Configuration Key', 'Failure Mode ID', 'Failure Mode Key', 'Status', 'Created At', 'Modified At'],
       analysis.fmesMemberships.map((membership) => {
         const fmes = find(analysis.fmes, membership.fmesKey);
@@ -215,21 +325,27 @@
   }
 
   function historySection(analysis, rows, layout) {
-    appendSection(rows, layout, common().SECTIONS.history,
+    return appendSection(rows, layout, common().SECTIONS.history,
       ['History Key', 'Timestamp', 'Record Type', 'Record Key', 'Record ID', 'Operation', 'Previous Value', 'New Value', 'Details'],
       analysis.history.map((entry) => [entry.key, entry.timestamp, entry.recordType, entry.recordKey, entry.recordId, entry.operation, JSON.stringify(entry.previousValue), JSON.stringify(entry.newValue), entry.details]));
   }
 
-  function buildFmes(analysis) {
+  function buildFmes(analysis, options) {
     const XLSX = common().dependencies();
+    const settings = options || {};
+    const schema = settings.schema || common().SCHEMA;
+    const includeReferences = settings.includeReferences !== false;
+    const automaticRelationships = settings.automaticRelationships === true;
     const rows = [
       ['Safety Engineering — FMES', 'One row per configuration-specific FMES.'],
+      ['Analysis ID', analysis.id, 'Analysis Key', analysis.key],
+      ['Schema', schema],
       ['Aggregation Rule', SE.services.FmesCalculation.AGGREGATION_RULE],
-      ['Editing Rule', 'Calculated and Applied Lambda are automatic. Edit contributors, Calculation Mode, Override Lambda and justification; technical columns are grouped and hidden by default.'],
+      ['Editing Rule', includeReferences ? 'Calculated and Applied Lambda are automatic. Edit contributors, Calculation Mode, Override Lambda and justification; technical columns are grouped and hidden by default.' : 'Calculated and Applied Lambda are automatic. Edit contributors in the Analysis membership section, Calculation Mode, Override Lambda and justification; technical columns are grouped and hidden by default.'],
       []
     ];
     const layout = { headerRows: [], sectionTitleRows: [] };
-    const columns = fmesColumns(analysis);
+    const columns = fmesColumns(analysis, automaticRelationships);
     layout.headerRows.push(rows.length);
     const headerRow = rows.length;
     rows.push(columns.map((column) => column.label));
@@ -254,14 +370,58 @@
       rows.push(values);
     });
     const dataEndRow = analysis.fmes.length ? rows.length - 1 : headerRow;
-    configurationSection(analysis, rows, layout);
+    if (includeReferences) {
+      configurationSection(analysis, rows, layout);
+      parameterSection(analysis, rows, layout);
+      scaleSection(analysis, rows, layout, 'severityScale', common().SECTIONS.severityScale, 'Severity Key');
+      scaleSection(analysis, rows, layout, 'probabilityScale', common().SECTIONS.probabilityScale, 'Probability Key');
+      membershipSection(analysis, rows, layout);
+      historySection(analysis, rows, layout);
+    }
+    const sheet = XLSX.utils.aoa_to_sheet(rows);
+    return { sheet, layout, headerRow, dataEndRow, columns };
+  }
+
+  function buildAnalysis(analysis) {
+    const XLSX = common().dependencies();
+    const rows = analysisRows(analysis, common().CURRENT_SCHEMA, 'Safety Engineering — Analysis', 'General analysis information and the authoritative reference and traceability sections.');
+    const layout = { headerRows: [], sectionTitleRows: [] };
+    const configurations = configurationSection(analysis, rows, layout, false);
     parameterSection(analysis, rows, layout);
     scaleSection(analysis, rows, layout, 'severityScale', common().SECTIONS.severityScale, 'Severity Key');
     scaleSection(analysis, rows, layout, 'probabilityScale', common().SECTIONS.probabilityScale, 'Probability Key');
+    linkSections(analysis, rows, layout);
     membershipSection(analysis, rows, layout);
     historySection(analysis, rows, layout);
     const sheet = XLSX.utils.aoa_to_sheet(rows);
+    return { sheet, layout, headerRow: configurations.headerRow, dataEndRow: configurations.dataEndRow, columns: configurations.columns };
+  }
+
+  function buildDedicatedTable(analysis, title, subtitle, columns, values) {
+    const XLSX = common().dependencies();
+    const rows = [
+      [title, subtitle],
+      ['Analysis ID', analysis.id, 'Analysis Key', analysis.key],
+      ['Traceability Rule', 'Relationships marked (automatic) are derived from the authoritative Analysis sections and are ignored on import.'],
+      []
+    ];
+    const layout = { headerRows: [rows.length], sectionTitleRows: [] };
+    const headerRow = rows.length;
+    rows.push(columns.map((column) => column.label));
+    values.forEach((row) => rows.push(row));
+    const dataEndRow = values.length ? rows.length - 1 : headerRow;
+    const sheet = XLSX.utils.aoa_to_sheet(rows);
     return { sheet, layout, headerRow, dataEndRow, columns };
+  }
+
+  function buildFunctions(analysis) {
+    const columns = functionColumns(analysis, true);
+    return buildDedicatedTable(analysis, 'Safety Engineering — Functions', 'Function definitions with automatic equipment, failure-mode and FMES traceability.', columns, analysis.functions.map((fn) => functionValues(analysis, fn, true)));
+  }
+
+  function buildEquipment(analysis) {
+    const columns = equipmentColumns(analysis, true);
+    return buildDedicatedTable(analysis, 'Safety Engineering — Equipment', 'Equipment definitions with automatic function, failure-mode and FMES traceability.', columns, analysis.equipment.map((equipment) => equipmentValues(analysis, equipment, true)));
   }
 
   function finishSheet(built) {
@@ -286,16 +446,37 @@
     return sheet;
   }
 
-  function buildWorkbook(analysis) {
+  function createWorkbook(analysis, subject) {
     const XLSX = common().dependencies();
     SE.Validation.validateAnalysis(analysis, null);
     const workbook = XLSX.utils.book_new();
-    workbook.Props = { Title: `Safety Engineering - ${analysis.id}`, Subject: 'Two-sheet FMEA and FMES engineering exchange', Author: '', CreatedDate: new Date(analysis.createdAt) };
+    workbook.Props = { Title: `Safety Engineering - ${analysis.id}`, Subject: subject, Author: '', CreatedDate: new Date(analysis.createdAt) };
+    return workbook;
+  }
+
+  function buildLegacyCompactWorkbook(analysis) {
+    const XLSX = common().dependencies();
+    const workbook = createWorkbook(analysis, 'Two-sheet FMEA and FMES engineering exchange');
     XLSX.utils.book_append_sheet(workbook, finishSheet(buildFmea(analysis)), 'FMEA');
     XLSX.utils.book_append_sheet(workbook, finishSheet(buildFmes(analysis)), 'FMES');
     return workbook;
   }
 
+  function buildWorkbook(analysis) {
+    const XLSX = common().dependencies();
+    const workbook = createWorkbook(analysis, 'Five-sheet FMEA and FMES engineering exchange with centralized traceability');
+    const options = { schema: common().CURRENT_SCHEMA, includeReferences: false, automaticRelationships: true };
+    XLSX.utils.book_append_sheet(workbook, finishSheet(buildAnalysis(analysis)), 'Analysis');
+    XLSX.utils.book_append_sheet(workbook, finishSheet(buildEquipment(analysis)), 'Equipment');
+    XLSX.utils.book_append_sheet(workbook, finishSheet(buildFunctions(analysis)), 'Functions');
+    XLSX.utils.book_append_sheet(workbook, finishSheet(buildFmea(analysis, options)), 'FMEA');
+    XLSX.utils.book_append_sheet(workbook, finishSheet(buildFmes(analysis, options)), 'FMES');
+    return workbook;
+  }
+
   SE.storage = SE.storage || {};
-  SE.storage.ExcelCompactExport = { buildWorkbook, buildFmea, buildFmes, fmeaColumns, fmesColumns };
+  SE.storage.ExcelCompactExport = {
+    buildWorkbook, buildLegacyCompactWorkbook, buildAnalysis, buildEquipment, buildFunctions, buildFmea, buildFmes,
+    fmeaColumns, fmesColumns, functionColumns, equipmentColumns
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

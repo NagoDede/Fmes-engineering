@@ -1,8 +1,8 @@
 # Non-Regression Report
 
-Generated: 2026-12-30T18:28:37.130Z
+Generated: 2027-01-01T11:40:20.254Z
 
-Automated tests executed: 126. Results: **126 PASS**, **0 FAIL**, **3 BLOCKED**, **0 NOT TESTED**.
+Automated tests executed: 128. Results: **128 PASS**, **0 FAIL**, **3 BLOCKED**, **0 NOT TESTED**.
 
 No complete non-regression claim is made for blocked interactive checks.
 
@@ -82,11 +82,13 @@ No complete non-regression claim is made for blocked interactive checks.
 | permanent-deletion | Empty Inactive Records purges eligible records and preserves active engineering data | **PASS** | Executed successfully |
 | permanent-deletion | Empty Inactive Records blocks active assessments that use an inactive scale level | **PASS** | Executed successfully |
 | permanent-deletion | Permanent deletion requires an inactive root record | **PASS** | Executed successfully |
-| excel | Workbook contains exactly two human-readable controlled worksheets | **PASS** | Executed successfully |
+| excel | Workbook contains five human-readable controlled worksheets with centralized traceability | **PASS** | Executed successfully |
 | excel | XLSX package is well-formed with frozen main headers, filters, widths, hidden technical columns, and wrapped styling | **PASS** | Executed successfully |
-| excel | Two-sheet round-trip preserves every collection, multiple configurations, inactive records, overrides, and history | **PASS** | Executed successfully |
+| excel | Five-sheet round-trip preserves every collection, multiple configurations, inactive records, overrides, and history | **PASS** | Executed successfully |
+| excel | Legacy two-sheet compact workbooks remain importable without losing their source schema | **PASS** | Executed successfully |
 | excel | Lambda round-trip preserves full numeric precision | **PASS** | Executed successfully |
-| excel | Compact visible engineering IDs resolve edited relationships when technical key cells are blank | **PASS** | Executed successfully |
+| excel | Compact visible engineering IDs resolve cross-sheet relationships when technical key cells are blank | **PASS** | Executed successfully |
+| excel | Automatic traceability columns are ignored as authoritative import input | **PASS** | Executed successfully |
 | excel | Legacy 16-sheet workbooks remain importable with visible ID relationship resolution | **PASS** | Executed successfully |
 | excel | FMES export visibly separates automatic values, mode, and override justification | **PASS** | Executed successfully |
 | excel | Identical imports have no differences and edits report exact cells with Excel and database values | **PASS** | Executed successfully |

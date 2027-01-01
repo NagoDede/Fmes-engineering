@@ -250,7 +250,7 @@
   function copyForAccept(imported) {
     const copy = SE.util.clone(imported);
     if (!copy.history.some((entry) => entry.operation === 'XLSXImport')) {
-      SE.services.History.record(copy, { recordType: 'Analysis', recordKey: copy.key, recordId: copy.id, operation: 'XLSXImport', newValue: { id: copy.id, name: copy.name, revision: copy.revision }, details: 'Imported through the controlled two-sheet FMEA/FMES mapping.' });
+      SE.services.History.record(copy, { recordType: 'Analysis', recordKey: copy.key, recordId: copy.id, operation: 'XLSXImport', newValue: { id: copy.id, name: copy.name, revision: copy.revision }, details: 'Imported through the controlled compact FMEA/FMES mapping.' });
       copy.modifiedAt = new Date().toISOString();
     }
     return copy;

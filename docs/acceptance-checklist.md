@@ -71,8 +71,9 @@ Complete this checklist in the target Microsoft Edge and Microsoft Excel environ
 ## XLSX exchange
 
 - [ ] Export the demonstration analysis and open the workbook in desktop Excel; record any repair warning.
-- [ ] Confirm the workbook contains exactly two worksheets, `FMEA` and `FMES`, with readable main tables and reference sections.
-- [ ] Verify frozen main headers, filters, widths, wrapped text, configuration groups, visible engineering IDs, and grouped/hidden technical columns.
+- [ ] Confirm the workbook contains exactly five worksheets in order: `Analysis`, `Equipment`, `Functions`, `FMEA`, and `FMES`; verify general analysis information is on the first sheet.
+- [ ] Verify equipment/function tables and cross-sheet traceability, with authoritative relationship and membership sections centralized in `Analysis` and derived columns labelled `(automatic)`.
+- [ ] Verify frozen main headers, filters, widths, wrapped text, configuration groups, visible engineering IDs, and grouped/hidden technical columns on dedicated engineering sheets.
 - [ ] Verify Calculated Lambda, Applied Lambda, Calculation Mode, and Override Justification are separately visible.
 - [ ] Edit visible worksheet values and reimport; verify controlled mapping, visible-ID priority, and validation.
 - [ ] Export → reimport and compare identifiers, relationships, custom parameters/values, memberships, overrides, and history.
@@ -80,7 +81,7 @@ Complete this checklist in the target Microsoft Edge and Microsoft Excel environ
 - [ ] Add a new configuration without changing common data; confirm automatic merge of only that configuration and its own records.
 - [ ] Add a configuration and change a common value; confirm automatic merge is blocked and the review shows worksheet/cell, Excel value, and database value.
 - [ ] Import a conflicting analysis and exercise Keep Local, Accept Imported, Review Differences, and Import as Separate Analysis.
-- [ ] Import a legacy 16-sheet workbook and confirm backward compatibility and record/field-level review.
+- [ ] Import a legacy 16-sheet workbook and an earlier two-sheet compact workbook; confirm backward compatibility and the appropriate review level.
 - [ ] Confirm no local engineering data is overwritten without an explicit choice.
 
 ## Final integrity

@@ -35,7 +35,7 @@ Immutable `key` values identify records. Engineering IDs such as `EF-001.01`, `E
 - `local-database.js` — authorized File System Access API writes, explicit download fallback, write queue, external-modification detection, and failure status.
 - `database-migration.js` — schema version 1 normalization, validation, serialization, and migration.
 - `excel-compact-common.js` — shared compact headers, cell grids, tables, reference sections, value parsing, and source-cell tracking.
-- `excel-compact-export.js` — two-sheet FMEA/FMES workbook mapping with grouped technical columns.
+- `excel-compact-export.js` — five-sheet Analysis/Equipment/Functions/FMEA/FMES mapping, centralized references, automatic traceability columns, and grouped technical columns.
 - `excel-compact-import.js` — compact parsing, visible-ID-first resolution, relationship reconstruction, and source-cell metadata.
 - `excel-export.js` — compact export entry point, legacy workbook builder, and XLSX package formatting.
 - `excel-import.js` — format detection, legacy visible-worksheet parsing, validation, and separate-import key remapping.
@@ -89,9 +89,9 @@ The authoritative runtime store is JSON, not IndexedDB. Schema version is 1. See
 
 ## XLSX packaging
 
-SheetJS creates the two-sheet workbook data. JSZip then adds:
+SheetJS creates the five-sheet workbook data. JSZip then adds:
 
-- Frozen panes below the main FMEA/FMES table headers.
+- Frozen panes below each main table header, including the configuration table on `Analysis`.
 - Title, main-header, reference-header, and wrapped-cell styles.
 - Header row heights.
 

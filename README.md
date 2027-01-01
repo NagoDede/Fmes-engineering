@@ -30,16 +30,16 @@ To explore the demonstration workbook, select **Import XLSX** and choose `exampl
 - Logical inactivation, impact previews, and selective reactivation.
 - Atomic draft/validate/commit transactions and centralized referential-integrity checks.
 - Local JSON persistence, schema migration, external-file conflict detection, and explicit unsaved-change status.
-- Two-sheet human-readable `FMEA`/`FMES` XLSX export/import with frozen main headers, filters, widths, wrapped cells, grouped technical columns, and full-precision Lambda values.
+- Five-sheet human-readable `Analysis`/`Equipment`/`Functions`/`FMEA`/`FMES` XLSX export/import with centralized traceability, frozen main headers, filters, widths, wrapped cells, grouped technical columns, and full-precision Lambda values.
 - Cell-level import differences showing worksheet/cell, Excel value, and local database value; automatic new-configuration merge only when common and existing-configuration data are unchanged.
-- Backward-compatible import of legacy 16-sheet workbooks and explicit keep/accept/review/separate conflict choices.
+- Backward-compatible import of legacy 16-sheet and two-sheet compact workbooks, plus explicit keep/accept/review/separate conflict choices.
 - Exploration controls for search, expansion, keyboard navigation, resizing, hiding, and width reset.
 - Per-analysis and per-configuration workspace drafts so switching context does not discard uncommitted form input.
 
 ## Demonstration data
 
 - `examples/Demonstration_Analysis.json` — local database containing one demonstration analysis.
-- `examples/Demonstration_Analysis.xlsx` — the same engineering records through the two-sheet `FMEA`/`FMES` mapping, with reference sections below the main tables.
+- `examples/Demonstration_Analysis.xlsx` — the same engineering records through the five-sheet `Analysis`/`Equipment`/`Functions`/`FMEA`/`FMES` mapping, with authoritative reference and relationship sections centralized in `Analysis`.
 
 The demonstration includes recursive hierarchies, attachments, four failure modes, configuration effects, custom parameters, two FMES records, and one explicit Lambda override.
 
@@ -65,7 +65,7 @@ npm run generate:examples
 npm run build:zip
 ```
 
-The test runner executes model, hierarchy, FMEA, FMES, database, Excel, UI, and specification-level regression suites. It writes machine-readable and Markdown reports under `reports/`. The current delivery has 126 passing automated checks. Microsoft Edge interaction, desktop Excel opening, and interactive file-permission prompts are explicitly classified **BLOCKED** in this Linux sandbox; they are not claimed as verified. Independent XLSX validation with `openpyxl` is executed when available.
+The test runner executes model, hierarchy, FMEA, FMES, database, Excel, UI, and specification-level regression suites. It writes machine-readable and Markdown reports under `reports/`. The current delivery has 128 passing automated checks, including independent `openpyxl` validation. Microsoft Edge interaction, desktop Excel opening, and interactive file-permission prompts are explicitly classified **BLOCKED** in this Linux sandbox; they are not claimed as verified.
 
 ## Source layout
 

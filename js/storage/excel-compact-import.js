@@ -177,8 +177,8 @@
     });
   }
 
-  function parseFunctions(analysis, tracker, grid, now) {
-    const table = common().section(grid, common().SECTIONS.functions, false);
+  function parseFunctions(analysis, tracker, grid, now, mainTable) {
+    const table = mainTable || common().section(grid, common().SECTIONS.functions, false);
     if (!table) return;
     const parents = new Map();
     table.records.forEach((row) => {
@@ -203,8 +203,8 @@
     });
   }
 
-  function parseEquipment(analysis, tracker, grid, now) {
-    const table = common().section(grid, common().SECTIONS.equipment, false);
+  function parseEquipment(analysis, tracker, grid, now, mainTable) {
+    const table = mainTable || common().section(grid, common().SECTIONS.equipment, false);
     if (!table) return;
     const parents = new Map();
     table.records.forEach((row) => {
@@ -304,7 +304,7 @@
         createdAt: 'Created At', modifiedAt: 'Modified At'
       });
     });
-    table.records.forEach((row) => {
+    (table ? table.records : []).forEach((row) => {
       const failureModeKey = resolveKey(analysis.failureModes, row.values['Failure Mode Key'], row.values['Failure Mode ID'], 'Failure mode relationship row');
       const desired = resolveList(analysis.functions, row.values['Attached Function Keys'], row.values['Attached Function IDs'], `Attached functions of ${row.values['Failure Mode ID']}`);
       const existing = analysis.failureModeFunctionLinks.filter((link) => link.failureModeKey === failureModeKey);
@@ -426,7 +426,7 @@
         createdAt: 'Created At', modifiedAt: 'Modified At'
       });
     });
-    table.records.forEach((row) => {
+    (table ? table.records : []).forEach((row) => {
       const configurationKey = resolveKey(analysis.configurations, row.values['Configuration Key'], row.values['Configuration ID'], 'FMES membership row configuration');
       const fmesKey = resolveKey(analysis.fmes, row.values['FMES Key'], row.values['FMES ID'], 'FMES membership row', configurationKey);
       const desired = resolveList(analysis.failureModes, row.values['Contributing Failure Mode Keys'], row.values['Contributing Failure Mode IDs'], `Contributors of ${row.values['FMES ID']}`);
@@ -471,12 +471,20 @@
 
   function importWorkbook(workbook) {
     const now = new Date().toISOString();
+    const fiveSheet = Boolean(workbook.Sheets.Analysis && workbook.Sheets.Equipment && workbook.Sheets.Functions);
     const fmeaGrid = common().readGrid(workbook, 'FMEA');
     const fmesGrid = common().readGrid(workbook, 'FMES');
+    const analysisGrid = fiveSheet ? common().readGrid(workbook, 'Analysis') : null;
+    const functionsGrid = fiveSheet ? common().readGrid(workbook, 'Functions') : null;
+    const equipmentGrid = fiveSheet ? common().readGrid(workbook, 'Equipment') : null;
     const fmeaTable = common().table(fmeaGrid, 'Failure Mode Key');
     const fmesTable = common().table(fmesGrid, 'FMES Key');
-    const metadata = common().metadata(fmeaGrid, fmeaTable.headerRow);
-    if (metadata.values.Schema && metadata.values.Schema !== common().SCHEMA) throw new Error(`Unsupported compact XLSX schema: ${metadata.values.Schema}`);
+    const functionsTable = fiveSheet ? common().table(functionsGrid, 'Function Key') : null;
+    const equipmentTable = fiveSheet ? common().table(equipmentGrid, 'Equipment Key') : null;
+    const configurationsTable = fiveSheet ? common().section(analysisGrid, common().SECTIONS.configurations) : null;
+    const metadata = common().metadata(fiveSheet ? analysisGrid : fmeaGrid, fiveSheet ? configurationsTable.titleRow : fmeaTable.headerRow);
+    const schema = common().text(metadata.values.Schema).trim() || (fiveSheet ? common().CURRENT_SCHEMA : common().SCHEMA);
+    if (!common().SUPPORTED_SCHEMAS.includes(schema)) throw new Error(`Unsupported compact XLSX schema: ${schema}`);
     const analysis = {
       key: common().text(metadata.values['Analysis Key']).trim() || SE.util.uid('analysis'),
       id: common().required(metadata.values['Analysis ID'], 'Analysis ID'),
@@ -489,28 +497,30 @@
       customParameterValues: [], severityScale: [], probabilityScale: [], columnVisibility: {}, columnWidths: {},
       nextFailureModeNumber: 1, nextFmesNumber: 1, history: []
     };
-    const tracker = common().sourceTracker(analysis);
+    const tracker = common().sourceTracker(analysis, schema);
     const analysisFields = {
       key: 'Analysis Key', id: 'Analysis ID', name: 'Name', description: 'Description', revision: 'Revision',
       lambdaUnit: 'Lambda Unit', status: 'Analysis Status', createdAt: 'Created At', modifiedAt: 'Modified At'
     };
     Object.entries(analysisFields).forEach(([field, label]) => trackSource(tracker, 'analysis', analysis, field, metadata.cells[label]));
-    parseParameters(analysis, tracker, fmesGrid, now);
-    parseScales(analysis, tracker, fmesGrid, now);
-    parseConfigurations(analysis, tracker, fmesGrid, now);
+    const relationshipGrid = fiveSheet ? analysisGrid : fmeaGrid;
+    const referenceGrid = fiveSheet ? analysisGrid : fmesGrid;
+    parseParameters(analysis, tracker, referenceGrid, now);
+    parseScales(analysis, tracker, referenceGrid, now);
+    parseConfigurations(analysis, tracker, referenceGrid, now);
     const groups = effectGroups(analysis, tracker, fmeaTable, now);
     ensureFmesConfigurations(analysis, tracker, fmesTable, now);
     analysis.workingConfigurationKey = resolveKey(analysis.configurations, metadata.values['Working Configuration Key'], metadata.values['Working Configuration ID'], 'Working configuration');
     trackSource(tracker, 'analysis', analysis, 'workingConfigurationKey', metadata.cells['Working Configuration ID']);
-    parseFunctions(analysis, tracker, fmeaGrid, now);
-    parseEquipment(analysis, tracker, fmeaGrid, now);
+    parseFunctions(analysis, tracker, fiveSheet ? functionsGrid : fmeaGrid, now, functionsTable);
+    parseEquipment(analysis, tracker, fiveSheet ? equipmentGrid : fmeaGrid, now, equipmentTable);
     parseFailureModes(analysis, tracker, fmeaTable, now);
-    parseFunctionEquipmentLinks(analysis, tracker, fmeaGrid, now);
-    parseFailureModeFunctionLinks(analysis, tracker, fmeaGrid, fmeaTable, now);
+    parseFunctionEquipmentLinks(analysis, tracker, relationshipGrid, now);
+    parseFailureModeFunctionLinks(analysis, tracker, relationshipGrid, fiveSheet ? null : fmeaTable, now);
     parseEffects(analysis, tracker, fmeaTable, groups, now);
     parseFmes(analysis, tracker, fmesTable, now);
-    parseMemberships(analysis, tracker, fmesGrid, fmesTable, now);
-    parseHistory(analysis, tracker, fmesGrid, now);
+    parseMemberships(analysis, tracker, referenceGrid, fiveSheet ? null : fmesTable, now);
+    parseHistory(analysis, tracker, referenceGrid, now);
     analysis.failureModes.forEach((failureMode) => {
       const match = /^FM-(\d+)$/i.exec(failureMode.id);
       if (match) analysis.nextFailureModeNumber = Math.max(analysis.nextFailureModeNumber, Number(match[1]) + 1);

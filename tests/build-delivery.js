@@ -16,6 +16,9 @@ function readResults() {
 }
 
 function functionalReport(results) {
+  const independentXlsx = results.results.find((result) => result.name === 'Independent openpyxl reader validates compact workbook structure and formatting');
+  const independentXlsxStatus = independentXlsx && independentXlsx.status === 'PASS' ? 'PASS' : 'BLOCKED';
+  const independentXlsxEvidence = independentXlsxStatus === 'PASS' ? 'Independent openpyxl validation pass.' : 'Independent openpyxl validation is blocked because the optional module is unavailable.';
   const rows = [
     ['New Analysis, Add Function, Add Equipment, parameter/configuration managers', 'PASS', 'Actual index.html toolbar and dialog workflows pass in jsdom.'],
     ['Open Database and Save Database native Edge file prompts', 'BLOCKED', 'JSON round-trip and fake-handle write/conflict/failure tests pass; interactive Edge prompts are unavailable.'],
@@ -33,7 +36,8 @@ function functionalReport(results) {
     ['FMES override identification and restoration', 'PASS', 'UI, model, history, and XLSX tests verify explicit OVERRIDDEN text and preserved values.'],
     ['Cascading inactivation and selective reactivation', 'PASS', 'Model and actual impact-preview dialog tests pass.'],
     ['Local JSON persistence in native Edge', 'BLOCKED', 'Serialization, migration, authorized-write simulation, external conflict, and failure reporting pass; native permission flow remains blocked.'],
-    ['Two-sheet XLSX structural integrity and independent reader opening', 'PASS', 'Exactly two FMEA/FMES worksheets; ZIP/XML checks and independent openpyxl validation pass.'],
+    ['Five-sheet XLSX structural integrity', 'PASS', 'Analysis, Equipment, Functions, FMEA, and FMES worksheets; ZIP/XML, formatting, and round-trip checks pass.'],
+    ['Independent openpyxl reader opening', independentXlsxStatus, independentXlsxEvidence],
     ['Desktop Excel opening without repair warning', 'BLOCKED', 'Desktop Microsoft Excel is unavailable in the sandbox.'],
     ['XLSX round-trip engineering-data preservation', 'PASS', 'Keys, relationships, custom values, memberships, full-precision Lambda, overrides, inactive records, and history pass.'],
     ['Cell-level import review and controlled new-configuration merge', 'PASS', 'Exact source cells, Excel/local values, automatic merge with unchanged common data, and blocked merge on common edits pass in model and actual UI tests.'],

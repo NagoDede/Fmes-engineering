@@ -71,20 +71,38 @@ function duplicatedAnalysis() {
 }
 
 module.exports = (test) => {
-  test('Workbook contains exactly two human-readable controlled worksheets', () => {
+  test('Workbook contains five human-readable controlled worksheets with centralized traceability', () => {
     const value = richAnalysis();
     const workbook = SE.storage.ExcelExport.buildWorkbook(value);
-    assert.deepEqual(workbook.SheetNames, ['FMEA', 'FMES']);
-    const { grid, table } = compactTable(workbook, 'FMEA', 'Failure Mode Key');
-    assert.equal(table.records.length, value.failureModes.length);
-    assert.equal(table.records[0].values['Failure Mode ID'], value.failureModes[0].id);
-    assert.equal(table.records[0].values['Owning Equipment ID'], value.equipment.find((equipment) => equipment.key === value.failureModes[0].equipmentKey).id);
-    assert.equal(table.records[0].values['Failure Mode Key'], value.failureModes[0].key);
-    const metadata = Compact.metadata(grid, table.headerRow);
+    assert.deepEqual(workbook.SheetNames, ['Analysis', 'Equipment', 'Functions', 'FMEA', 'FMES']);
+    const analysisGrid = Compact.readGrid(workbook, 'Analysis');
+    const configurations = Compact.section(analysisGrid, Compact.SECTIONS.configurations);
+    const metadata = Compact.metadata(analysisGrid, configurations.titleRow);
     assert.equal(metadata.values['Analysis ID'], value.id);
-    assert.equal(metadata.values.Schema, Compact.SCHEMA);
-    assert.ok(Compact.section(grid, Compact.SECTIONS.functions));
-    assert.ok(Compact.section(grid, Compact.SECTIONS.equipment));
+    assert.equal(metadata.values['Analysis Key'], value.key);
+    assert.equal(metadata.values.Schema, Compact.CURRENT_SCHEMA);
+    assert.equal(metadata.values.Name, value.name);
+    const { table: failureModes } = compactTable(workbook, 'FMEA', 'Failure Mode Key');
+    assert.equal(failureModes.records.length, value.failureModes.length);
+    assert.equal(failureModes.records[0].values['Failure Mode ID'], value.failureModes[0].id);
+    assert.equal(failureModes.records[0].values['Owning Equipment ID'], value.equipment.find((equipment) => equipment.key === value.failureModes[0].equipmentKey).id);
+    assert.equal(failureModes.records[0].values['Failure Mode Key'], value.failureModes[0].key);
+    const { table: functions } = compactTable(workbook, 'Functions', 'Function Key');
+    const { table: equipment } = compactTable(workbook, 'Equipment', 'Equipment Key');
+    assert.equal(functions.records.length, value.functions.length);
+    assert.equal(equipment.records.length, value.equipment.length);
+    assert.ok(functions.headers.includes('Attached Equipment IDs (automatic)'));
+    assert.ok(functions.headers.includes('Failure Mode IDs (automatic)'));
+    assert.ok(functions.headers.includes('FMES IDs (automatic)'));
+    assert.ok(equipment.headers.includes('Attached Function IDs (automatic)'));
+    assert.ok(equipment.headers.includes('Failure Mode IDs (automatic)'));
+    assert.ok(equipment.headers.includes('FMES IDs (automatic)'));
+    assert.ok(Compact.section(analysisGrid, Compact.SECTIONS.functionEquipmentLinks));
+    assert.ok(Compact.section(analysisGrid, Compact.SECTIONS.failureModeFunctionLinks));
+    assert.ok(Compact.section(analysisGrid, Compact.SECTIONS.fmesMemberships));
+    assert.ok(Compact.section(analysisGrid, Compact.SECTIONS.history));
+    assert.equal(Compact.section(Compact.readGrid(workbook, 'FMEA'), Compact.SECTIONS.functions, false), null);
+    assert.equal(Compact.section(Compact.readGrid(workbook, 'FMES'), Compact.SECTIONS.configurations, false), null);
     assert.equal(workbook.SheetNames.includes('EmbeddedJson'), false);
   });
 
@@ -92,7 +110,7 @@ module.exports = (test) => {
     const { data } = await exported();
     const zip = await JSZip.loadAsync(data);
     const workbook = XLSX.read(data, { type: 'array' });
-    assert.deepEqual(workbook.SheetNames, ['FMEA', 'FMES']);
+    assert.deepEqual(workbook.SheetNames, ['Analysis', 'Equipment', 'Functions', 'FMEA', 'FMES']);
     for (let index = 0; index < workbook.SheetNames.length; index += 1) {
       const xml = await zip.file(`xl/worksheets/sheet${index + 1}.xml`).async('string');
       const document = new JSDOM(xml, { contentType: 'text/xml' }).window.document;
@@ -100,14 +118,14 @@ module.exports = (test) => {
       assert.equal((xml.match(/state="frozen"/g) || []).length, 1, workbook.SheetNames[index]);
       assert.match(xml, /<col /);
       assert.match(xml, /<autoFilter /);
-      assert.match(xml, /hidden="(?:1|true)"/);
+      if (workbook.SheetNames[index] !== 'Analysis') assert.match(xml, /hidden="(?:1|true)"/);
     }
     const styles = await zip.file('xl/styles.xml').async('string');
     assert.match(styles, /wrapText="1"/);
     assert.match(styles, /FF1F4E78/);
   });
 
-  test('Two-sheet round-trip preserves every collection, multiple configurations, inactive records, overrides, and history', async () => {
+  test('Five-sheet round-trip preserves every collection, multiple configurations, inactive records, overrides, and history', async () => {
     const source = duplicatedAnalysis();
     source.functionEquipmentLinks[0].status = 'inactive';
     source.failureModeFunctionLinks[0].status = 'inactive';
@@ -125,6 +143,16 @@ module.exports = (test) => {
     assertSameAnalysis(source, secondImport);
   });
 
+  test('Legacy two-sheet compact workbooks remain importable without losing their source schema', async () => {
+    const source = duplicatedAnalysis();
+    const workbook = SE.storage.ExcelCompactExport.buildLegacyCompactWorkbook(source);
+    assert.deepEqual(workbook.SheetNames, ['FMEA', 'FMES']);
+    const data = XLSX.write(workbook, { type: 'array', bookType: 'xlsx' });
+    const imported = SE.storage.ExcelImport.importWorkbook(data);
+    assertSameAnalysis(source, imported);
+    assert.equal(imported.excelSource.format, Compact.SCHEMA);
+  });
+
   test('Lambda round-trip preserves full numeric precision', async () => {
     const value = richAnalysis();
     const precise = 1.23456789012345e-7;
@@ -134,33 +162,37 @@ module.exports = (test) => {
     assert.equal(imported.failureModes[0].lambda, precise);
   });
 
-  test('Compact visible engineering IDs resolve edited relationships when technical key cells are blank', async () => {
+  test('Compact visible engineering IDs resolve cross-sheet relationships when technical key cells are blank', async () => {
     const { source, data } = await exported();
     const workbook = XLSX.read(data, { type: 'array' });
+    const analysisSheet = workbook.Sheets.Analysis;
+    const functionsSheet = workbook.Sheets.Functions;
+    const equipmentSheet = workbook.Sheets.Equipment;
     const fmeaSheet = workbook.Sheets.FMEA;
-    const { table } = compactTable(workbook, 'FMEA', 'Failure Mode Key');
-    blankColumn(table, fmeaSheet, 'Owning Equipment Key');
-    blankColumn(table, fmeaSheet, 'Attached Function Keys');
-    const functions = compactSection(workbook, 'FMEA', Compact.SECTIONS.functions);
-    blankColumn(functions, fmeaSheet, 'Parent Function Key');
-    const equipment = compactSection(workbook, 'FMEA', Compact.SECTIONS.equipment);
-    blankColumn(equipment, fmeaSheet, 'Parent Equipment Key');
-    const functionLinks = compactSection(workbook, 'FMEA', Compact.SECTIONS.functionEquipmentLinks);
-    blankColumn(functionLinks, fmeaSheet, 'Function Key');
-    blankColumn(functionLinks, fmeaSheet, 'Equipment Key');
-    const failureLinks = compactSection(workbook, 'FMEA', Compact.SECTIONS.failureModeFunctionLinks);
-    blankColumn(failureLinks, fmeaSheet, 'Failure Mode Key');
-    blankColumn(failureLinks, fmeaSheet, 'Function Key');
     const fmesSheet = workbook.Sheets.FMES;
+    const { table: functionTable } = compactTable(workbook, 'Functions', 'Function Key');
+    blankColumn(functionTable, functionsSheet, 'Parent Function Key');
+    const { table: equipmentTable } = compactTable(workbook, 'Equipment', 'Equipment Key');
+    blankColumn(equipmentTable, equipmentSheet, 'Parent Equipment Key');
+    const { table: failureModeTable } = compactTable(workbook, 'FMEA', 'Failure Mode Key');
+    blankColumn(failureModeTable, fmeaSheet, 'Owning Equipment Key');
+    blankColumn(failureModeTable, fmeaSheet, 'Attached Function Keys (automatic)');
+    const functionLinks = compactSection(workbook, 'Analysis', Compact.SECTIONS.functionEquipmentLinks);
+    blankColumn(functionLinks, analysisSheet, 'Function Key');
+    blankColumn(functionLinks, analysisSheet, 'Equipment Key');
+    const failureLinks = compactSection(workbook, 'Analysis', Compact.SECTIONS.failureModeFunctionLinks);
+    blankColumn(failureLinks, analysisSheet, 'Failure Mode Key');
+    blankColumn(failureLinks, analysisSheet, 'Function Key');
     const { table: fmesTable } = compactTable(workbook, 'FMES', 'FMES Key');
     blankColumn(fmesTable, fmesSheet, 'Configuration Key');
     blankColumn(fmesTable, fmesSheet, 'Scope Key');
     blankColumn(fmesTable, fmesSheet, 'Severity Key');
     blankColumn(fmesTable, fmesSheet, 'Probability Key');
-    blankColumn(fmesTable, fmesSheet, 'Contributing Failure Mode Keys');
-    const memberships = compactSection(workbook, 'FMES', Compact.SECTIONS.fmesMemberships);
-    blankColumn(memberships, fmesSheet, 'FMES Key');
-    blankColumn(memberships, fmesSheet, 'Failure Mode Key');
+    blankColumn(fmesTable, fmesSheet, 'Contributing Failure Mode Keys (automatic)');
+    const memberships = compactSection(workbook, 'Analysis', Compact.SECTIONS.fmesMemberships);
+    blankColumn(memberships, analysisSheet, 'Configuration Key');
+    blankColumn(memberships, analysisSheet, 'FMES Key');
+    blankColumn(memberships, analysisSheet, 'Failure Mode Key');
     const edited = XLSX.write(workbook, { type: 'array', bookType: 'xlsx' });
     const imported = SE.storage.ExcelImport.importWorkbook(edited);
     assert.ok(imported.functions.some((fn) => fn.parentKey));
@@ -169,6 +201,21 @@ module.exports = (test) => {
     assert.equal(imported.failureModeFunctionLinks.length, source.failureModeFunctionLinks.length);
     assert.equal(imported.fmesMemberships.length, source.fmesMemberships.length);
     assert.equal(SE.Validation.validateAnalysis(imported, null), true);
+  });
+
+  test('Automatic traceability columns are ignored as authoritative import input', async () => {
+    const { source, data } = await exported();
+    const workbook = XLSX.read(data, { type: 'array' });
+    const equipment = compactTable(workbook, 'Equipment', 'Equipment Key').table;
+    const functions = compactTable(workbook, 'Functions', 'Function Key').table;
+    const failureModes = compactTable(workbook, 'FMEA', 'Failure Mode Key').table;
+    const fmes = compactTable(workbook, 'FMES', 'FMES Key').table;
+    equipment.records.forEach((row) => setCell(workbook.Sheets.Equipment, row.cells['Attached Function IDs (automatic)'].cell, '["NOT-A-FUNCTION"]'));
+    functions.records.forEach((row) => setCell(workbook.Sheets.Functions, row.cells['Failure Mode IDs (automatic)'].cell, '["NOT-A-FAILURE-MODE"]'));
+    failureModes.records.forEach((row) => setCell(workbook.Sheets.FMEA, row.cells['Attached Function IDs (automatic)'].cell, '["NOT-A-FUNCTION"]'));
+    fmes.records.forEach((row) => setCell(workbook.Sheets.FMES, row.cells['Contributing Failure Mode IDs (automatic)'].cell, '["NOT-A-FAILURE-MODE"]'));
+    const imported = SE.storage.ExcelImport.importWorkbook(XLSX.write(workbook, { type: 'array', bookType: 'xlsx' }));
+    assertSameAnalysis(source, imported);
   });
 
   test('Legacy 16-sheet workbooks remain importable with visible ID relationship resolution', () => {
@@ -355,7 +402,7 @@ module.exports = (test) => {
       assert.equal(result.status, 0, result.stderr || result.stdout);
       const report = JSON.parse(result.stdout);
       assert.equal(report.status, 'PASS');
-      assert.equal(report.sheets, 2);
+      assert.equal(report.sheets, 5);
     } finally {
       fs.rmSync(temporary, { force: true });
     }
@@ -369,7 +416,7 @@ module.exports = (test) => {
     const database = SE.storage.DatabaseMigration.deserialize(fs.readFileSync(jsonPath, 'utf8'));
     assert.equal(database.analyses[0].id, 'DEMO-001');
     const workbook = XLSX.read(fs.readFileSync(xlsxPath), { type: 'array' });
-    assert.deepEqual(workbook.SheetNames, ['FMEA', 'FMES']);
+    assert.deepEqual(workbook.SheetNames, ['Analysis', 'Equipment', 'Functions', 'FMEA', 'FMES']);
     const imported = SE.storage.ExcelImport.importWorkbook(fs.readFileSync(xlsxPath));
     assert.equal(imported.id, 'DEMO-001');
     assert.ok(imported.fmes.some((fmes) => fmes.lambdaMode === 'override'));

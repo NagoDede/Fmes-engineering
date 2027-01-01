@@ -164,19 +164,22 @@ Permanent deletion first computes an impact plan. Inactive dependents and owned 
 
 ## 9. XLSX exchange and conflicts
 
-Export creates exactly two worksheets:
+Export creates exactly five worksheets, in this order:
 
-- **FMEA** — analysis metadata, one row per failure mode, common engineering data, and a clearly labelled column group for each configuration.
-- **FMES** — one row per configuration-specific FMES, with contributors, automatic/applied Lambda, calculation mode, and override justification.
+- **Analysis** — general analysis information plus the authoritative configurations, custom parameters, scales, relationship links, FMES memberships, inactive records, and history reference sections.
+- **Equipment** — one row per equipment record, including hierarchy and custom values, with automatic function, failure-mode, and FMES traceability columns.
+- **Functions** — one row per function record, including hierarchy and custom values, with automatic equipment, failure-mode, and FMES traceability columns.
+- **FMEA** — one row per failure mode, common engineering data, owning equipment, and a clearly labelled column group for each configuration.
+- **FMES** — one row per configuration-specific FMES, with scope, automatic/applied Lambda, calculation mode, and override justification.
 
-Reference sections below the main tables preserve functions, equipment, relationships, configurations, custom parameters, scales, memberships, inactive records, and history. Main headers are frozen, filters and readable widths are applied, and descriptions are wrapped. Technical key/timestamp columns are grouped and hidden by default; engineering IDs remain visible.
+The dedicated sheets carry their main engineering tables. Relationship columns marked `(automatic)` are derived review aids and are ignored during import; edit the authoritative link and membership sections in **Analysis** instead. Main headers are frozen, filters and readable widths are applied, and descriptions are wrapped. Technical key/timestamp columns are grouped and hidden by default on the dedicated engineering sheets; engineering IDs remain visible.
 
 When editing worksheets:
 
 - Do not rename existing worksheet, table, or column headers.
 - Visible engineering IDs/labels take precedence over technical keys in the compact format. Clear the visible reference to use a technical key instead.
 - Blank record keys generate new immutable keys during import.
-- Edit contributors and override inputs rather than the FMES columns marked `(automatic)`.
+- Edit relationship links and contributors in **Analysis**, and override inputs in **FMES**, rather than typing over columns marked `(automatic)`.
 - Follow `docs/excel-schema.md` for types, reference sections, and column mappings.
 
 To add a configuration, add a configuration reference row, add an FMES row with a new Configuration ID, or duplicate an FMEA configuration column group and clear its technical configuration/effect/value keys. Detailed steps are in `docs/excel-schema.md`.
@@ -194,7 +197,7 @@ The review identifies the record and field, worksheet/cell (for example `FMEA!C1
 - **Review Differences**
 - **Import as Separate Analysis**
 
-Import as separate consistently remaps immutable keys while preserving engineering record IDs and relationships. If the analysis ID already exists, a unique suffix such as `_2` is assigned and recorded in history. Local data is never overwritten silently. Legacy 16-sheet workbooks remain importable; their review is record/field-level rather than compact cell-level.
+Import as separate consistently remaps immutable keys while preserving engineering record IDs and relationships. If the analysis ID already exists, a unique suffix such as `_2` is assigned and recorded in history. Local data is never overwritten silently. Legacy 16-sheet and earlier two-sheet compact workbooks remain importable; legacy 16-sheet review is record/field-level rather than compact cell-level.
 
 ## 10. Troubleshooting
 

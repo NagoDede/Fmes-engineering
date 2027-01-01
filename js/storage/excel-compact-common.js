@@ -3,6 +3,8 @@
   const SE = global.SE = global.SE || {};
 
   const SCHEMA = 'SafetyEngineeringCompact/1';
+  const CURRENT_SCHEMA = 'SafetyEngineeringCompact/2';
+  const SUPPORTED_SCHEMAS = [SCHEMA, CURRENT_SCHEMA];
   const SECTIONS = {
     functions: 'FUNCTIONS — REFERENCE',
     equipment: 'EQUIPMENT — REFERENCE',
@@ -238,8 +240,9 @@
     return { values, cells };
   }
 
-  function sourceTracker(analysis) {
+  function sourceTracker(analysis, schema) {
     const maps = {};
+    const format = schema || SCHEMA;
     function add(collection, recordKey, field, source) {
       if (!source) return;
       maps[collection] = maps[collection] || {};
@@ -247,14 +250,14 @@
       maps[collection][recordKey][field] = { sheet: source.sheet, cell: source.cell, header: source.header, rawValue: source.rawValue };
     }
     function finish() {
-      Object.defineProperty(analysis, 'excelSource', { value: { format: SCHEMA, maps }, enumerable: false, configurable: true });
+      Object.defineProperty(analysis, 'excelSource', { value: { format, maps }, enumerable: false, configurable: true });
     }
     return { maps, add, finish };
   }
 
   SE.storage = SE.storage || {};
   SE.storage.ExcelCompact = {
-    SCHEMA, SECTIONS, dependencies, text, required, status, booleanValue, booleanText, numericValue, timestamp,
+    SCHEMA, CURRENT_SCHEMA, SUPPORTED_SCHEMAS, SECTIONS, dependencies, text, required, status, booleanValue, booleanText, numericValue, timestamp,
     lambdaText, parseList, parseOptions, parameterText, parseParameterValue, parseHistoryValue,
     customColumns, effectColumns, readGrid, table, tableAt, section, metadata, sourceTracker
   };
